@@ -652,9 +652,12 @@ function invokeTarget(call: HostRpcCall): InvokeTarget | { readonly error: HostR
         args: { request: { requestId: call.rpcId, ...call.payload } },
       }
     case 'session.modelCatalog':
-      // @Remote('modelCatalog') modelCatalog(signal?) — zero parameters, so
-      // args is a real {} object; assertExactArguments validates by key name.
-      return { namespace: 'session', method: 'modelCatalog', args: {} }
+      // DSH 0.2.3-alpha.3 moved the deployment model catalog from
+      // `session/modelCatalog` to `models/catalog` (upgrade guide
+      // v0.2.3-alpha.3/models-remote). Both are zero-parameter Remotes whose
+      // result is the same provider-grouped catalog. Keep the panel RPC name
+      // stable so Zotero clients work across both DSH generations.
+      return { namespace: 'models', method: 'catalog', args: {} }
     case 'session.selectModel':
       // @Remote('selectModel') selectModel(request: SelectModelRequest, signal?)
       return { namespace: 'session', method: 'selectModel', args: { request: call.payload } }

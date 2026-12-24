@@ -337,6 +337,16 @@ function findOnPath(name) {
   return null;
 }
 
+/** Gecko 140 IOUtils has no `exists`; stat resolves only for existing paths. */
+async function ioExists(path) {
+  try {
+    await IOUtils.stat(path);
+    return true;
+  } catch (_error) {
+    return false;
+  }
+}
+
 /** Minimal async file IO for the private-home seeder. */
 function privateHomeIo() {
   // IOUtils on Windows requires native backslash separators; the seeder builds
@@ -345,7 +355,7 @@ function privateHomeIo() {
     return String(p).replace(/[\\/]+/g, '\\');
   }
   return {
-    exists: function (p) { return IOUtils.exists(native(p)); },
+    exists: function (p) { return ioExists(native(p)); },
     read: function (p) { return IOUtils.readUTF8(native(p)); },
     write: async function (p, text) {
       var path = native(p);
@@ -358,7 +368,7 @@ function privateHomeIo() {
     /** Copy a whole directory tree (credential stores are small). */
     copyDir: async function (from, to) {
       var source = native(from);
-      var exists = await IOUtils.exists(source);
+      var exists = await ioExists(source);
       if (!exists) return;
       // IOUtils.copy copies the source INTO an existing destination directory,
       // which nested `llm-deepseek/llm-deepseek`. Passing a path that does not
@@ -1656,9 +1666,9 @@ function unmountPanelShellForWindow(win) {
  */
 async function migrateMagpieDefault(homeDir) {
   var marker = homeDir + '\\.default-model-migrated';
-  if (await IOUtils.exists(marker)) return;
+  if (await ioExists(marker)) return;
   var path = homeDir + '\\profiles\\web\\cordis.patch.yml';
-  if (!(await IOUtils.exists(path))) {
+  if (!(await ioExists(path))) {
     await IOUtils.writeUTF8(marker, '1');
     return;
   }

@@ -27,6 +27,15 @@ test('parseWebUrlLine extracts wsUrl/token/port from the dsh web banner', () => 
   assert.equal(info.wsUrl, 'ws://127.0.0.1:61494/zotero/bridge')
 })
 
+test('parseWebUrlLine keeps base64url launch tokens containing dashes', () => {
+  // DSH >= 0.3.0-rc.4 prints an unpadded base64url token that may contain '-';
+  // truncating at the first dash makes the one-time cookie exchange 401.
+  const s = loadSupervisor()
+  const token = 'A5KVBthMs8zR7RSHqd1BKtz2-WZbFwcHJ5PbG-ybX5Y'
+  const info = s.parseWebUrlLine('dsh web: http://127.0.0.1:62335/?token=' + token)
+  assert.equal(info.token, token)
+})
+
 test('parseWebUrlLine rejects a non-loopback host', () => {
   const s = loadSupervisor()
   assert.equal(s.parseWebUrlLine('dsh web: http://10.0.0.5:8080/?token=abc'), null)

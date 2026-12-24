@@ -16,7 +16,7 @@
  * @module dsh-zotero-bridge
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
 import type { AgentRegistry } from '@deepseek-ai/dsh-agent'
 import type { WebRoute, WebUpgradeRoute } from '@deepseek-ai/dsh-host-webserver'
 import z from '@deepseek-ai/schemastery'
@@ -184,10 +184,20 @@ export async function apply(ctx: Context, resolved: ResolvedConfig): Promise<voi
     onWarn: (message: string) => { ctx.logger.warn(message) },
   })
 
-  const upgradeRoute: WebUpgradeRoute = {
+  const upgradeRoute = {
     path: BRIDGE_PATH,
-    handler: (req, socket, head) => { server.handleUpgrade(req, socket, head) },
-  }
+    // DSH >= 0.3.0-rc.4 requires a browser-session cookie on routes using the
+    // default `required` auth policy. Zotero's chrome:// WebSocket cannot
+    // present that cookie, so our routes declare `auth: 'anonymous'` (loopback
+    // trust still applies) and rely on the bridge's own bearer-token `hello`
+    // for authentication. The local 0.2.2-rc.2 type omits `auth`, hence cast.
+    auth: 'anonymous',
+    handler: (
+      req: Parameters<WebUpgradeRoute['handler']>[0],
+      socket: Parameters<WebUpgradeRoute['handler']>[1],
+      head: Parameters<WebUpgradeRoute['handler']>[2],
+    ) => { server.handleUpgrade(req, socket, head) },
+  } as unknown as WebUpgradeRoute;
   ctx.effect(() => ctx.webServer.registerUpgrade(upgradeRoute), 'dsh-zotero: bridge upgrade route')
   // Async disposer: HMR/unload waits for the bridge to go fully silent
   // (active socket, pending calls, acceptor) before continuing.
@@ -197,10 +207,11 @@ export async function apply(ctx: Context, resolved: ResolvedConfig): Promise<voi
   // bridge WebSocket URL without any manual configuration. The answer carries
   // no secret; the WebSocket itself authenticates every client with the token.
   const hostPort = (): number | undefined => ctx.webServer.port
-  const configRoute: WebRoute = {
+  const configRoute = {
     kind: 'exact',
     path: BRIDGE_CONFIG_PATH,
-    handler: (_req, res) => {
+    auth: 'anonymous',
+    handler: (_req: any, res: any) => {
       const port = hostPort()
       if (port === undefined) {
         res.writeHead(503)
@@ -214,8 +225,26 @@ export async function apply(ctx: Context, resolved: ResolvedConfig): Promise<voi
       })
       res.end(body)
     },
-  }
+  } as unknown as WebRoute
   ctx.effect(() => ctx.webServer.register(configRoute), 'dsh-zotero: bridge-config route')
+
+  const rootCtx = (ctx as any)[Symbol.for('cordis.root')] as any
+  if (rootCtx && typeof rootCtx.on === 'function') {
+    ctx.effect(() => rootCtx.on('webserver/authorize', (request: any, policy: any) => {
+      // `request.url` is a URL object (host-webserver parses it before calling
+      // authorize); stringify both shapes before reading pathname.
+      let pathname = ''
+      try {
+        pathname = new URL(String(request?.url ?? ''), 'http://x').pathname
+      } catch { return undefined }
+      if (pathname !== BRIDGE_PATH && pathname !== BRIDGE_CONFIG_PATH) return undefined
+      const port = ctx.webServer.port
+      const expectedHosts = [`127.0.0.1:${String(port)}`, `localhost:${String(port)}`]
+      if (!expectedHosts.includes(String(request?.headers?.host ?? ''))) return undefined
+      void policy
+      return { kind: 'allow' }
+    }, { prepend: true }))
+  }
 
   // DSH Desktop starts the host with `--port 0`, so the Web port is different
   // on every launch. A beacon on the first free BEACON_PORTS port advertises

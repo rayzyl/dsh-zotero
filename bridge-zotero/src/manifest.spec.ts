@@ -39,11 +39,12 @@ describe('Host-bundle manifest contract', () => {
     expect(dsh.manifestVersion).toBe(1)
     expect(dsh.bundle?.patch).toBe('./cordis.patch.yml')
     expect(engines.node).toBe('>=24.9.0')
-    // The live host is DSH 0.2.2-rc.1 (verified 2026-11-30): a caret range
-    // admits later 0.2.2-rc.* builds. The explicit prefix assertion makes an
-    // accidental change to e.g. ">=0.3" visible in this suite.
-    expect(engines.dsh).toBe('^0.2.2-rc.1')
-    expect(engines.dsh?.startsWith('^0.2.2-rc.')).toBe(true)
+    // The live host is DSH 0.3.0-rc.4 (verified 2026-12-24): `engines.dsh`
+    // alone decides compatibility, so the lower bound must be the running
+    // version including its prerelease suffix. A caret range admits later
+    // 0.3.0-rc.* and 0.3.x builds (dsh-version.md).
+    expect(engines.dsh).toBe('^0.3.0-rc.4')
+    expect(engines.dsh?.startsWith('^0.3.0-rc.')).toBe(true)
   })
 
   it('pins the workspace build peers and the Cordis peer', () => {

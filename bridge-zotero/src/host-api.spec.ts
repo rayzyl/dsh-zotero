@@ -735,7 +735,7 @@ describe('call', () => {
       'session/prompt',
       'session/cancel',
       'session/events',
-      'session/modelCatalog',
+      'models/catalog',
       'session/selectModel',
       'session/projections',
       'permissionPresets/catalog',
@@ -773,7 +773,8 @@ describe('call', () => {
     expect(requests.map(({ namespace, method, args }) => ({ namespace, method, args }))).toEqual([
       // Zero-parameter Remote: args must be a real object (the gateway's
       // assertExactArguments validates by key name), never undefined.
-      { namespace: 'session', method: 'modelCatalog', args: {} },
+      // DSH >=0.2.3-alpha.3 serves the catalog at models/catalog.
+      { namespace: 'models', method: 'catalog', args: {} },
       // @Remote('selectModel') selectModel(request, signal?)
       {
         namespace: 'session',

@@ -29,7 +29,7 @@
    */
   function parseWebUrlLine(line) {
     if (typeof line !== 'string') return null;
-    var match = /(https?:\/\/[^\s"']+\/?\?token=[A-Za-z0-9_]+)/.exec(line);
+    var match = /(https?:\/\/[^\s"']+\/?\?token=[A-Za-z0-9_-]+)/.exec(line);
     if (!match) return null;
     var httpUrl = match[1];
     var parsed;
