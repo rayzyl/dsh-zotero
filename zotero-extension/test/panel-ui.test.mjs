@@ -4330,6 +4330,56 @@ test('a failed selectModel rolls the chip back and reports `${code}: ${message}`
     'a failed choice leaves the menu open so the user can retry');
 });
 
+test('writer-held on model switch shows an actionable busy message', async () => {
+  // DSH 0.3.0 holds the session write handle while a turn's Agent is active.
+  // A raw `session/writer-held` error is expected when switching mid-turn.
+  const f = setup({ script: controlsScript({
+    'session.projections': () => projectionsFixture({
+      modelSelection: { next: { provider: 'deepseek', model: 'deepseek-chat' }, lastUsed: null },
+    }),
+    'session.modelCatalog': MODEL_CATALOG_FIXTURE,
+    'session.selectModel': () => {
+      throw rpcFailure('session/writer-held',
+        'session "s1" is already owned by an active write handle');
+    },
+  }) });
+  await f.ui.render();
+  await flush();
+
+  const els = f.ui.getElements();
+  els.modelChip.dispatch('click');
+  await flush();
+  modelRow(f, 'gpt-5', '').dispatch('click');
+  await flush();
+
+  assert.equal(els.status.textContent, '正在回复中，请等本轮完成后再切换模型');
+  assert.equal(controlLabel(els.modelChip), 'DeepSeek Chat');
+});
+
+test('model chip is disabled while a turn is running', async () => {
+  const f = setup();
+  await f.ui.render();
+  await flush();
+  const els = f.ui.getElements();
+
+  assert.equal(els.modelChip.disabled, false, 'enabled when idle');
+  els.input.value = 'hi';
+  els.send.dispatch('command');
+  await flush();
+  assert.equal(els.modelChip.disabled, true, 'disabled while the turn runs');
+
+  f.panelClient.emit({
+    rpcId: 'te',
+    method: 'session/event',
+    payload: {
+      type: 'session/event', sessionId: 's1',
+      event: { type: 'turn/end', seq: 1, time: 1, data: {} },
+    },
+  });
+  await flush();
+  assert.equal(els.modelChip.disabled, false, 're-enabled after the turn ends');
+});
+
 test('modelSelection.next wins over lastUsed', async () => {
   const f = setup({ script: controlsScript({
     'session.projections': () => projectionsFixture({

@@ -39,11 +39,10 @@
   ].join('\n');
 
   /**
-   * The deployment default model for the private instance: the DeepSeek
-   * **account** route. It is signed in via the copied `deepseek-account-platform`
-   * grant and needs no API key, so a fresh install can answer immediately.
-   * Appended LAST so it wins over whatever default the copied desktop patch
-   * carried.
+   * Fallback deployment default when the desktop patch declares none.
+   * Normally the desktop's `agent-default-model` is copied verbatim and kept
+   * in sync by bootstrap's `syncDefaultModel`, so the private panel uses the
+   * same model the user picked in the desktop app.
    */
   var DEFAULT_MODEL_ROW = [
     '- id: agent-default-model',
@@ -140,7 +139,9 @@
 
     // 2. Copy the desktop profile's provider patch (LLM config the user
     //    actually uses — the desktop profile, not the bare web profile), then
-    //    append the bridge row and the model-default override.
+    //    append the bridge row. The desktop's `agent-default-model` is kept
+    //    verbatim; bootstrap syncs it on every start so the panel and desktop
+    //    use the same model. Only append a fallback when the desktop has none.
     var basePatch = '';
     var desktopPatch = desktopHome + '/profiles/desktop/cordis.patch.yml';
     if (await io.exists(desktopPatch)) {
@@ -150,28 +151,10 @@
       var webPatch = desktopHome + '/profiles/web/cordis.patch.yml';
       if (await io.exists(webPatch)) basePatch = await io.read(webPatch);
     }
-    var patch = basePatch.replace(/\s*$/, '') + '\n'
-      + BRIDGE_PATCH_ROW + '\n'
-      + DEFAULT_MODEL_ROW + '\n';
-    // The copied patch may already carry one or more `agent-default-model`
-    // blocks (the desktop's last selection). The loader keeps the FIRST block
-    // for a given id, so trailing our account row might not win — rewrite every
-    // existing block's provider/model fields to the account route in place.
-    patch = patch.replace(
-      /(- id: agent-default-model[^\n]*\n\s*config:\n)((?:\s+(?!- id:)[^\n]*\n)*)/g,
-      function (whole, head, body) {
-        var hasProvider = /^\s+provider:/m.test(body);
-        var hasModel = /^\s+model:/m.test(body);
-        var rewritten = head
-          + (hasProvider
-            ? body.replace(/^(\s+)provider:.*$/m, '$1provider: deepseek-account')
-            : body + '    provider: deepseek-account\n')
-          + '';
-        if (!hasModel) rewritten += '    model: deepseek-flash\n';
-        else rewritten = rewritten.replace(/^(\s+)model:.*$/m, '$1model: deepseek-flash');
-        return rewritten;
-      },
-    );
+    var patch = basePatch.replace(/\s*$/, '') + '\n' + BRIDGE_PATCH_ROW + '\n';
+    if (!/\n- id: agent-default-model\b/.test('\n' + basePatch)) {
+      patch += DEFAULT_MODEL_ROW + '\n';
+    }
 
     // 3. Write the static profile files.
     var paths = Object.keys(seed);

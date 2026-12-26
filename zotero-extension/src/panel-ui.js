@@ -453,6 +453,7 @@
       imagesAdded: '已添加文件',
       controlsNotReady: '会话尚未就绪，请稍候',
       modelAlreadySelected: '已是当前模型，无需重复选择',
+      modelSwitchBusy: '正在回复中，请等本轮完成后再切换模型',
       effortAlreadySelected: '已是当前推理档位',
       imagePickerUnavailable: '图片选择器不可用',
       imageUnsupported: '不支持的图片格式（仅 PNG/JPEG/WebP/GIF）',
@@ -585,6 +586,7 @@
       imagesAdded: 'File added',
       controlsNotReady: 'The session is not ready yet',
       modelAlreadySelected: 'Already the selected model',
+      modelSwitchBusy: 'A turn is in progress; wait for it to finish before changing the model',
       effortAlreadySelected: 'Already the selected effort',
       imagePickerUnavailable: 'Image picker unavailable',
       imageUnsupported: 'Unsupported image type (PNG/JPEG/WebP/GIF only)',
@@ -6023,7 +6025,7 @@
     function renderModelChip() {
       if (!modelChipEl) return;
       try {
-        modelChipEl.disabled = !(sessionControlsReady() && !modelSelecting);
+        modelChipEl.disabled = !(sessionControlsReady() && !modelSelecting && !running);
       } catch (_error) {
         // best effort
       }
@@ -6562,8 +6564,13 @@
         if (disposed || seq !== modelSelectSeq || currentSessionId !== sessionId) return;
         currentModel = previous;
         renderModelChip();
-        setStatus(rpcErrorText(error));
-        panelLog('dsh-zotero panel: session.selectModel failed: ' + rpcErrorText(error));
+        // DSH 0.3.0 holds a session write handle while a turn's Agent is
+        // still active; a raw `session/writer-held` is expected and transient.
+        var detail = rpcErrorText(error);
+        setStatus(/session\/writer-held/.test(detail)
+          ? stringFrom('modelSwitchBusy', 'A turn is in progress; wait for it to finish before changing the model')
+          : detail);
+        panelLog('dsh-zotero panel: session.selectModel failed: ' + detail);
       } finally {
         if (!disposed && seq === modelSelectSeq) {
           modelSelecting = false;

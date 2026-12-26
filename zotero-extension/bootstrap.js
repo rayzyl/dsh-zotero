@@ -224,12 +224,16 @@ function privateHomePaths() {
   var homeDir = profilePath + sep + 'dsh-zotero' + sep + '.dsh-home';
 
   var desktopHome = null;
+  var userHome = '';
   try {
-    desktopHome = Services.dirsvc.get('Home', Components.interfaces.nsIFile).path
-      + sep + '.dsh';
-  } catch (_error) {
-    desktopHome = null;
+    userHome = Services.env.get('USERPROFILE') || Services.env.get('HOME') || '';
+  } catch (_error) {}
+  if (!userHome) {
+    try {
+      userHome = Services.dirsvc.get('Home', Components.interfaces.nsIFile).path;
+    } catch (_error) {}
   }
+  if (userHome) desktopHome = userHome + sep + '.dsh';
   return { homeDir: homeDir, desktopHome: desktopHome };
 }
 
@@ -421,15 +425,11 @@ async function startPrivateDsh() {
       } catch (error) {
         log('private-dsh: seeding failed: ' + messageOf(error));
       }
-      // One-time migration: an older build pinned the panel fallback to
-      // magpie/workbuddy, and session.selectModel persists the deployment
-      // default — so that pin rewrote what NEW sessions would use. Undo it
-      // once (marker file) so existing installs immediately default to the
-      // account route; later deliberate choices are never reverted.
+      // Keep the private panel's default model in sync with the desktop app.
       try {
-        await migrateMagpieDefault(paths.homeDir);
-      } catch (migrateError) {
-        log('private-dsh: default-model migration failed: ' + messageOf(migrateError));
+        await syncDefaultModel(paths.desktopHome, paths.homeDir);
+      } catch (modelError) {
+        log('private-dsh: default model sync failed: ' + messageOf(modelError));
       }
       // The private web profile must be able to import `dsh-zotero-bridge`.
       // The XPI carries the bundle; install it into the profile's node_modules
@@ -1657,40 +1657,63 @@ function unmountPanelShellForWindow(win) {
 
 
 /**
- * One-time fix for installs where the panel's old magpie fallback became the
- * deployment default. Runs once per private home (marker file) so a model the
- * user later picks on purpose is never rewritten on the next start.
+ * Mirror the desktop's `agent-default-model` into the private web profile on
+ * every start. The private home is seeded once; without this the panel kept
+ * whatever model was current at install time while the desktop app followed
+ * the user's later choices. Only provider/model are rewritten in place so the
+ * rest of the desktop patch (LLM providers, bridge row) stays untouched.
  *
+ * @param {string} desktopHome - `<harness home>` holding the desktop profile.
  * @param {string} homeDir - the private home.
  * @returns {Promise<void>}
  */
-async function migrateMagpieDefault(homeDir) {
-  var marker = homeDir + '\\.default-model-migrated';
-  if (await ioExists(marker)) return;
-  var path = homeDir + '\\profiles\\web\\cordis.patch.yml';
-  if (!(await ioExists(path))) {
-    await IOUtils.writeUTF8(marker, '1');
-    return;
+async function syncDefaultModel(desktopHome, homeDir) {
+  var sources = [
+    desktopHome + '\\profiles\\desktop\\cordis.patch.yml',
+    desktopHome + '\\profiles\\web\\cordis.patch.yml',
+  ];
+  var provider = null;
+  var model = null;
+  for (var s = 0; s < sources.length; s++) {
+    var source;
+    try { source = Zotero.File.getContents(sources[s]); } catch (_error) { continue; }
+    var block = /- id:\s*agent-default-model[^\n]*\n(?:\s+(?!- id:)[^\n]*\n)*?\s*config:\n((?:\s+(?!- id:)[^\n]*\n)*)/.exec(source);
+    if (!block) continue;
+    var p = /^\s+provider:\s*(\S+)/m.exec(block[1]);
+    var m = /^\s+model:\s*(\S+)/m.exec(block[1]);
+    if (p && m) {
+      provider = p[1];
+      model = m[1];
+      break;
+    }
   }
-  var text = await IOUtils.readUTF8(path);
+  if (provider === null || model === null) return;
+  var path = homeDir + '\\profiles\\web\\cordis.patch.yml';
+  var text;
+  try { text = Zotero.File.getContents(path); } catch (_error) { return; }
   var changed = false;
   var out = text.replace(
-    /(- id: agent-default-model[^\n]*\n\s*config:\n)((?:\s+(?!- id:)[^\n]*\n)*)/g,
+    /(- id:\s*agent-default-model[^\n]*\n(?:\s+(?!- id:)[^\n]*\n)*?\s*config:\n)((?:\s+(?!- id:)[^\n]*\n)*)/g,
     function (whole, head, body) {
-      var isOldFallback = /provider:\s*magpie\s*$/m.test(body)
-        && /model:\s*workbuddy\/deepseek-v4\.1-flash\s*$/m.test(body);
-      if (!isOldFallback) return whole;
-      changed = true;
-      var rewritten = body.replace(/^(\s+)provider:.*$/m, '$1provider: deepseek-account');
-      rewritten = rewritten.replace(/^(\s+)model:.*$/m, '$1model: deepseek-flash');
-      return head + rewritten;
+      var next = body;
+      if (/^\s+provider:/m.test(next)) {
+        next = next.replace(/^(\s+)provider:.*$/m, '$1provider: ' + provider);
+      } else {
+        next += '    provider: ' + provider + '\n';
+      }
+      if (/^\s+model:/m.test(next)) {
+        next = next.replace(/^(\s+)model:.*$/m, '$1model: ' + model);
+      } else {
+        next += '    model: ' + model + '\n';
+      }
+      if (next !== body) changed = true;
+      return head + next;
     },
   );
   if (changed) {
     await IOUtils.writeUTF8(path, out);
-    log('private-dsh: migrated the magpie fallback default to the account route');
+    log('private-dsh: default model synced from desktop (' + provider + '/' + model + ')');
   }
-  await IOUtils.writeUTF8(marker, '1');
 }
 
 /**
@@ -1719,7 +1742,7 @@ function syncDeepSeekKey(desktopHome, homeDir) {
   } else {
     target = target.replace(/\s*$/, '') + '\nrefs:\n  DEEPSEEK_API_KEY: ' + hit[1] + '\n';
   }
-  Zotero.File.putContents(path, target);
+  IOUtils.writeUTF8(path, target);
   log('private-dsh: deepseek api key mirrored from desktop home');
 }
 
