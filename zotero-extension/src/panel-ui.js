@@ -5748,6 +5748,15 @@
       // disconnect/reconnect cycles do not re-list.
       if (value === 'ready') {
         void initialize();
+        // The private dsh is restarted when desktop model config changes; a
+        // ready edge must refresh the cached catalog so the chip and dropdown
+        // immediately reflect the new providers / image-input capabilities.
+        void loadModelCatalog(true).then(function () {
+          if (!disposed) {
+            renderModelChip();
+            if (modelMenuOpen) renderModelMenu(modelCatalog);
+          }
+        });
         // A reconnect while a session is already visible re-reads the
         // controls ONLY when the previous attempt never succeeded (e.g. the
         // socket dropped mid-read). A healthy session is not re-fetched on
@@ -6161,8 +6170,14 @@
     }
 
     /** Load `session.modelCatalog` once; concurrent opens share the read. */
-    async function loadModelCatalog() {
+    async function loadModelCatalog(force) {
       if (disposed) return null;
+      if (force === true) {
+        modelCatalog = null;
+        modelCatalogFailed = false;
+        modelCatalogError = '';
+        modelCatalogPromise = null;
+      }
       if (modelCatalog !== null) return modelCatalog;
       if (modelCatalogPromise !== null) return modelCatalogPromise;
       var operation = rpc('session.modelCatalog', {}).then(function (result) {

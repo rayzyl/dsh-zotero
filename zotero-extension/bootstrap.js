@@ -52,6 +52,10 @@ var _panelUis = new Map();
  * instance, never to the user's desktop dsh.
  */
 var _supervisor = null;
+/** Live desktop-config watcher timer and change snapshot. */
+var _configWatchTimer = null;
+var _configWatchSnapshot = null;
+var _configWatchBusy = false;
 /** Boot error text of the last supervisor start attempt (menu/status detail). */
 var _supervisorError = '';
 
@@ -349,6 +353,82 @@ async function ioExists(path) {
   } catch (_error) {
     return false;
   }
+}
+
+/**
+ * Watch the desktop's model configuration and restart the private dsh child
+ * when it changes, so the panel's model list / capabilities / credentials
+ * follow desktop edits without restarting Zotero.
+ *
+ * The dsh profile composition is read at process start, so a config change
+ * cannot take effect inside a running child; restarting just the child (the
+ * panel's BridgeClient auto-reconnects in ~500ms) gives near-real-time sync
+ * while keeping the private instance isolated from the desktop app.
+ *
+ * @param {string} desktopHome - `<harness home>` holding the desktop profile.
+ * @param {string} homeDir - the private home.
+ * @returns {void}
+ */
+function startDesktopConfigWatch(desktopHome, homeDir) {
+  if (_configWatchTimer !== null) return;
+  var files = [
+    desktopHome + '\\profiles\\desktop\\cordis.patch.yml',
+    desktopHome + '\\profiles\\desktop\\package.json',
+    desktopHome + '\\.credentials.yaml',
+    desktopHome + '\\.env',
+    desktopHome + '\\settings.yaml',
+  ];
+  var snapshot = async function () {
+    var out = {};
+    for (var i = 0; i < files.length; i++) {
+      try {
+        var stat = await IOUtils.stat(files[i]);
+        out[files[i]] = String(stat.lastModified) + ':' + String(stat.size);
+      } catch (_error) {
+        out[files[i]] = '';
+      }
+    }
+    return out;
+  };
+  void snapshot().then(function (initial) {
+    if (_shutdownRequested || _configWatchTimer !== null) return;
+    _configWatchSnapshot = initial;
+    _configWatchTimer = setInterval(function () {
+      if (_shutdownRequested || _configWatchBusy) return;
+      void (async function () {
+        _configWatchBusy = true;
+        try {
+          var next = await snapshot();
+          var changed = false;
+          for (var key in next) {
+            if (next[key] !== _configWatchSnapshot[key]) { changed = true; break; }
+          }
+          if (!changed) return;
+          _configWatchSnapshot = next;
+          log('private-dsh: desktop config changed; syncing and restarting child');
+          await syncProviderPatch(desktopHome, homeDir);
+          await syncDesktopBundles(desktopHome, homeDir);
+          await syncCredentials(desktopHome, homeDir);
+          await restartPrivateDsh();
+        } catch (error) {
+          log('private-dsh: config watch sync failed: ' + messageOf(error));
+        } finally {
+          _configWatchBusy = false;
+        }
+      })();
+    }, 1000);
+  });
+}
+
+/** Stop the private dsh child and spawn a fresh one with the synced config. */
+async function restartPrivateDsh() {
+  if (_shutdownRequested) return;
+  if (_supervisor) {
+    try { await _supervisor.stop(); } catch (_error) {}
+    _supervisor = null;
+  }
+  _supervisorError = '';
+  await startPrivateDsh();
 }
 
 /** Minimal async file IO for the private-home seeder. */
@@ -887,6 +967,10 @@ async function _doStartup(rootURI) {
     client.start();
   } else {
     log('connection disabled by user (' + PREF_ENABLED + '=false); client left idle');
+  }
+  var paths = privateHomePaths();
+  if (paths && paths.desktopHome) {
+    startDesktopConfigWatch(paths.desktopHome, paths.homeDir);
   }
   log('ready (Zotero ' + (typeof Zotero.version === 'string' ? Zotero.version : '?')
     + ', token ' + (token === '' ? 'EMPTY' : 'present')
@@ -1832,6 +1916,11 @@ async function shutdown(data, reason) {
 
 /** The shutdown body. */
 async function _doShutdown() {
+  // 0. Stop watching desktop config before tearing down the supervisor.
+  if (_configWatchTimer !== null) {
+    try { clearInterval(_configWatchTimer); } catch (_error) {}
+    _configWatchTimer = null;
+  }
   // 1. Unmount every window's menubar menu and null the controller so any
   //    late state-change callback (the client can still emit one below)
   //    becomes an immediate no-op.
