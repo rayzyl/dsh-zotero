@@ -1,7 +1,7 @@
-/** Unit tests for src/whale-girl.js and the generated outfit asset library. */
+/** Unit tests for src/whale-girl.js and the embedded whale-musume image library. */
 import { test } from 'node:test'
 import assert from 'node:assert'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { loadScriptContext } from './load-script.mjs'
@@ -9,9 +9,12 @@ import { loadScriptContext } from './load-script.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const assetDir = join(here, '..', 'assets', 'whale-girl')
 const catalog = JSON.parse(readFileSync(join(assetDir, 'catalog.json'), 'utf8'))
-const assets = {}
-for (const item of catalog) assets[item.id] = readFileSync(join(assetDir, item.file), 'utf8')
-assets.avatar = readFileSync(join(assetDir, 'avatar.svg'), 'utf8')
+const images = {}
+for (const name of readdirSync(join(assetDir, 'images'))) {
+  if (!name.endsWith('.webp')) continue
+  images[name.replace(/\.webp$/, '')] = 'data:image/webp;base64,'
+    + readFileSync(join(assetDir, 'images', name)).toString('base64')
+}
 
 function fakeNode(tag) {
   const node = {
@@ -32,63 +35,78 @@ function fakeNode(tag) {
 }
 
 function loadMascot() {
-  const { ns, ctx } = loadScriptContext('whale-girl.js', { protocol: false })
-  ns.whaleGirlAssets = assets
+  const { ns } = loadScriptContext('whale-girl.js', { protocol: false })
+  ns.whaleGirlImages = images
   ns.whaleGirlCatalog = catalog
-  return { ns, ctx }
+  return ns
 }
 
-test('generated asset library has an outfit for every holiday and season', () => {
+test('embedded image library covers every holiday, season and activity pose', () => {
   const ids = new Set(catalog.map((c) => c.id))
   for (const id of [
     'default', 'spring', 'valentine', 'newyear', 'labour', 'dragonboat',
     'children', 'midautumn', 'national', 'halloween', 'christmas',
     'season-spring', 'season-summer', 'season-autumn', 'season-winter',
-  ]) assert.ok(ids.has(id), `missing outfit ${id}`)
-  assert.ok(assets.avatar.includes('<svg'), 'avatar must be an SVG')
+  ]) {
+    assert.ok(ids.has(id), `missing catalog entry ${id}`)
+    assert.ok(images[id], `missing image ${id}`)
+    assert.ok(images[id].startsWith('data:image/webp;base64,'))
+  }
+  for (const pose of ['avatar', 'working', 'thinking', 'happy', 'error', 'sleep', 'greet']) {
+    assert.ok(images[pose], `missing pose image ${pose}`)
+  }
   for (const item of catalog) {
-    const svg = assets[item.id]
-    assert.ok(svg.trim().startsWith('<svg'), `${item.id} must be a standalone SVG`)
-    assert.match(svg, /<style>[\s\S]*@keyframes/, `${item.id} must carry motion keyframes`)
-    assert.match(svg, /id="wlgGirl"/, `${item.id} must be based on the chibi whale girl`)
+    assert.equal(item.image, `images/${item.id}.webp`, `${item.id} image path`)
   }
 })
 
-test('createWhaleGirl mounts, switches outfits, perches and expresses activity', () => {
-  const { ns } = loadMascot()
+test('built assets module embeds the WebP illustrations and avatar', () => {
+  const src = readFileSync(join(here, '..', 'src', 'whale-girl-assets.js'), 'utf8');
+  assert.match(src, /ns\.whaleGirlAvatar = ns\.whaleGirlImages\.avatar/);
+  assert.match(src, /"christmas"\s*:\s*"data:image\/webp;base64,/);
+  assert.ok(src.length > 3_000_000, 'all 22 WebP illustrations are embedded');
+})
+
+test('createWhaleGirl mounts an img, switches outfits and activity poses, perches', () => {
+  const ns = loadMascot()
   const document = { createElement: (tag) => fakeNode(tag) }
   const container = fakeNode('div')
-  const wg = ns.whaleGirl.createWhaleGirl({ document, container, assets })
+  const wg = ns.whaleGirl.createWhaleGirl({ document, container, images })
   assert.ok(wg)
   assert.equal(container.children.length, 1)
   const host = wg.element
-  assert.equal(host.getAttribute('data-theme'), 'default')
-  assert.equal(host.getAttribute('data-perched'), null)
+  const stage = host.children[0]
+  const img = stage.children[0]
+  assert.equal(img.tagName, 'IMG')
+  assert.equal(img.getAttribute('src'), images.default)
 
   wg.setTheme('christmas')
   assert.equal(host.getAttribute('data-theme'), 'christmas')
-  assert.match(host.children[0].innerHTML, /wl-gift/, 'christmas outfit has a gift')
+  assert.equal(img.getAttribute('src'), images.christmas)
 
   wg.setPerched(true)
   assert.equal(host.getAttribute('data-perched'), 'true')
   assert.match(host.getAttribute('class'), /dsh-wg-perched/)
 
   wg.setActivity('working')
-  assert.match(host.getAttribute('class'), /wlg-working/)
+  assert.equal(img.getAttribute('src'), images.working, 'activity pose overrides outfit')
   assert.match(host.getAttribute('class'), /dsh-wg-perched/, 'perch survives activity change')
 
+  wg.setActivity('idle')
+  assert.equal(img.getAttribute('src'), images.christmas, 'outfit restored on idle')
+
   wg.setTheme('unknown-id')
-  assert.equal(host.getAttribute('data-theme'), 'default', 'unknown outfit falls back')
+  assert.equal(host.getAttribute('data-theme'), 'default')
 
   wg.destroy()
   assert.equal(host.removed, true)
 })
 
 test('tapping the mascot replays the bounce', () => {
-  const { ns } = loadMascot()
+  const ns = loadMascot()
   const document = { createElement: (tag) => fakeNode(tag) }
   const container = fakeNode('div')
-  const wg = ns.whaleGirl.createWhaleGirl({ document, container, assets })
+  const wg = ns.whaleGirl.createWhaleGirl({ document, container, images })
   const handler = wg.element.listeners.get('click')
   assert.ok(handler)
   handler()

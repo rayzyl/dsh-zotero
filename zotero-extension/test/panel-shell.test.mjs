@@ -279,7 +279,10 @@ function collectById(root, id) {
 /** Load menu.js + panel-shell.js in one vm context (shared DSHZotero ns). */
 function loadNs() {
   const { ns, ctx } = loadScriptContext('menu.js', { protocol: false });
-  runScriptInContext(ctx, 'whale-girl-assets.js');
+  // Stub the heavy generated assets module: the real WebP data URIs are
+  // verified once in whale-girl.test.mjs; re-parsing 4.5 MB per mount test
+  // wastes memory and makes the parallel test runner flaky.
+  ns.whaleGirlAvatar = 'data:image/webp;base64,' + Buffer.from('stub').toString('base64');
   runScriptInContext(ctx, 'panel-shell.js');
   return ns;
 }
@@ -495,8 +498,11 @@ test('mount() builds a header (whale + title + ×) and a body with a placeholder
   // The Q-version whale-girl avatar anchors the header to the product identity.
   assert.equal(whale.tagName, 'DIV');
   assert.equal(whale.getAttribute('class'), 'dsh-zotero-panel-whale');
-  assert.match(String(whale.innerHTML), /<svg[\s\S]*<\/svg>/,
-    'the header whale-girl avatar must be an inline SVG');
+  const img = whale.children[0];
+  assert.ok(img, 'header whale-girl avatar image');
+  assert.equal(img.getAttribute('class'), 'dsh-zotero-panel-whale-img');
+  assert.ok(String(img.getAttribute('src')).startsWith('data:image/webp;base64,'),
+    'the Q-version whale-girl avatar must be an inlined WebP data URI');
 
   assert.equal(title.tagName, 'LABEL');
   assert.equal(title.getAttribute('class'), 'dsh-zotero-panel-title');

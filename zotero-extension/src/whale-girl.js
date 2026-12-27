@@ -1,10 +1,10 @@
 /**
- * Whale-girl mascot runtime for the Zotero assistant panel.
+ * Chibi whale-girl mascot runtime for the Zotero assistant panel.
  *
- * Renders one of the generated standalone SVG outfits inline (so CSS can
- * animate its internal groups), switches outfits by holiday/season, expresses
- * turn activity, and perches on the composer's top edge while chatting so the
- * transcript stays unobstructed.
+ * Renders the MIT-licensed dsh-whale-musume WebP illustrations (embedded as
+ * data URIs by build.mjs), picks the holiday/season outfit, swaps activity
+ * poses (working / thinking / happy / error / sleep), and perches on the
+ * composer's top edge while chatting so the transcript stays unobstructed.
  *
  * Pure module: no Zotero globals; assets and document are injected.
  * Classic script: publishes `DSHZotero.whaleGirl`.
@@ -25,6 +25,15 @@
     sleep: 'wlg-sleep',
   };
 
+  /** Activity-specific poses that override the outfit image while active. */
+  var ACTIVITY_IMAGES = {
+    working: 'working',
+    streaming: 'working',
+    happy: 'happy',
+    error: 'error',
+    sleep: 'sleep',
+  };
+
   /**
    * Create the mascot host inside `container`.
    *
@@ -36,30 +45,36 @@
     var opts = options || {};
     var document = opts.document;
     var container = opts.container;
-    var assets = opts.assets || (ns.whaleGirlAssets || {});
     if (!document || !container || typeof document.createElement !== 'function') return null;
+
+    function images() {
+      return opts.images || ns.whaleGirlImages || {};
+    }
 
     var host = document.createElement('div');
     host.setAttribute('class', 'dsh-whale-girl wlg-idle');
     host.setAttribute('aria-hidden', 'true');
     var stage = document.createElement('div');
     stage.setAttribute('class', 'dsh-whale-girl-stage');
+    var img = document.createElement('img');
+    img.setAttribute('class', 'dsh-whale-girl-img');
+    img.setAttribute('alt', '');
+    stage.appendChild(img);
     host.appendChild(stage);
     try { container.appendChild(host); } catch (_error) { return null; }
 
-    var currentTheme = '';
+    var currentTheme = 'default';
     var currentActivity = 'idle';
     var perchedState = false;
     var disposed = false;
 
-    function setTheme(themeId) {
-      if (disposed) return;
-      var id = Object.prototype.hasOwnProperty.call(assets, themeId)
-        ? themeId : 'default';
-      if (id === currentTheme) return;
-      currentTheme = id;
-      try { stage.innerHTML = String(assets[id] || ''); } catch (_error) {}
-      host.setAttribute('data-theme', id);
+    function syncImage() {
+      var map = images();
+      var override = ACTIVITY_IMAGES[currentActivity];
+      var id = (override && map[override]) ? override : currentTheme;
+      var src = map[id] || map.default || '';
+      if (src) img.setAttribute('src', src);
+      host.setAttribute('data-image', id);
     }
 
     function syncClass() {
@@ -67,11 +82,21 @@
         + (perchedState ? ' dsh-wg-perched' : ''));
     }
 
+    function setTheme(themeId) {
+      if (disposed) return;
+      var map = images();
+      currentTheme = Object.prototype.hasOwnProperty.call(map, themeId)
+        ? themeId : 'default';
+      host.setAttribute('data-theme', currentTheme);
+      syncImage();
+    }
+
     function setActivity(state) {
       if (disposed) return;
       currentActivity = Object.prototype.hasOwnProperty.call(ACTIVITIES, state) ? state : 'idle';
       host.setAttribute('data-activity', currentActivity);
       syncClass();
+      syncImage();
     }
 
     function setPerched(perched) {
@@ -87,7 +112,6 @@
       if (disposed) return;
       if (host.classList) {
         host.classList.remove('wlg-tap');
-        // Force reflow so repeated taps replay the bounce.
         void host.offsetWidth;
         host.classList.add('wlg-tap');
       } else {

@@ -596,9 +596,13 @@
       var whale = makeElement(document, 'div');
       setAttributeSafe(whale, 'class', 'dsh-zotero-panel-whale');
       setAttributeSafe(whale, 'aria-hidden', 'true');
-      var avatar = ns.whaleGirlAssets && ns.whaleGirlAssets.avatar;
+      var avatar = ns.whaleGirlAvatar || (ns.whaleGirlAssets && ns.whaleGirlAssets.avatar);
       if (avatar) {
-        try { whale.innerHTML = String(avatar); } catch (_error) {}
+        var img = makeElement(document, 'image');
+        setAttributeSafe(img, 'class', 'dsh-zotero-panel-whale-img');
+        setAttributeSafe(img, 'src', String(avatar).slice(0, 23) === 'data:image/webp;base64,'
+          ? String(avatar) : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(avatar)));
+        appendSafe(whale, img);
       }
 
       appendSafe(header, whale);
@@ -1081,7 +1085,7 @@
     '  margin-right: 6px;',
     '  display: inline-flex; align-items: center; justify-content: center;',
     '}',
-    '.dsh-zotero-panel-whale svg { width: 100%; height: 100%; display: block; }',
+    '.dsh-zotero-panel-whale svg, .dsh-zotero-panel-whale-img { width: 100%; height: 100%; display: block; }',
     '.dsh-zotero-panel-title {',
     '  color: #101828;',
     '  font-size: 12px;',
