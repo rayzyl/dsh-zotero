@@ -427,9 +427,9 @@ async function startPrivateDsh() {
       }
       // Keep the private panel's default model in sync with the desktop app.
       try {
-        await syncDefaultModel(paths.desktopHome, paths.homeDir);
+        await syncProviderPatch(paths.desktopHome, paths.homeDir);
       } catch (modelError) {
-        log('private-dsh: default model sync failed: ' + messageOf(modelError));
+        log('private-dsh: provider patch sync failed: ' + messageOf(modelError));
       }
       // The private web profile must be able to import `dsh-zotero-bridge`.
       // The XPI carries the bundle; install it into the profile's node_modules
@@ -1657,63 +1657,41 @@ function unmountPanelShellForWindow(win) {
 
 
 /**
- * Mirror the desktop's `agent-default-model` into the private web profile on
- * every start. The private home is seeded once; without this the panel kept
- * whatever model was current at install time while the desktop app followed
- * the user's later choices. Only provider/model are rewritten in place so the
- * rest of the desktop patch (LLM providers, bridge row) stays untouched.
+/**
+ * Mirror the desktop profile patch into the private web profile on every
+ * start. Seeding happens once; without this refresh the panel kept the
+ * provider list (and default model) from install time while the desktop app
+ * followed the user's later model/provider changes. The bridge row is
+ * appended just as the seeder does, so the panel keeps its tools and RPC.
  *
  * @param {string} desktopHome - `<harness home>` holding the desktop profile.
  * @param {string} homeDir - the private home.
  * @returns {Promise<void>}
  */
-async function syncDefaultModel(desktopHome, homeDir) {
+async function syncProviderPatch(desktopHome, homeDir) {
   var sources = [
     desktopHome + '\\profiles\\desktop\\cordis.patch.yml',
     desktopHome + '\\profiles\\web\\cordis.patch.yml',
   ];
-  var provider = null;
-  var model = null;
+  var base = null;
   for (var s = 0; s < sources.length; s++) {
-    var source;
-    try { source = Zotero.File.getContents(sources[s]); } catch (_error) { continue; }
-    var block = /- id:\s*agent-default-model[^\n]*\n(?:\s+(?!- id:)[^\n]*\n)*?\s*config:\n((?:\s+(?!- id:)[^\n]*\n)*)/.exec(source);
-    if (!block) continue;
-    var p = /^\s+provider:\s*(\S+)/m.exec(block[1]);
-    var m = /^\s+model:\s*(\S+)/m.exec(block[1]);
-    if (p && m) {
-      provider = p[1];
-      model = m[1];
-      break;
-    }
+    try { base = Zotero.File.getContents(sources[s]); break; } catch (_error) {}
   }
-  if (provider === null || model === null) return;
+  if (base === null) return;
   var path = homeDir + '\\profiles\\web\\cordis.patch.yml';
-  var text;
-  try { text = Zotero.File.getContents(path); } catch (_error) { return; }
-  var changed = false;
-  var out = text.replace(
-    /(- id:\s*agent-default-model[^\n]*\n(?:\s+(?!- id:)[^\n]*\n)*?\s*config:\n)((?:\s+(?!- id:)[^\n]*\n)*)/g,
-    function (whole, head, body) {
-      var next = body;
-      if (/^\s+provider:/m.test(next)) {
-        next = next.replace(/^(\s+)provider:.*$/m, '$1provider: ' + provider);
-      } else {
-        next += '    provider: ' + provider + '\n';
-      }
-      if (/^\s+model:/m.test(next)) {
-        next = next.replace(/^(\s+)model:.*$/m, '$1model: ' + model);
-      } else {
-        next += '    model: ' + model + '\n';
-      }
-      if (next !== body) changed = true;
-      return head + next;
-    },
-  );
-  if (changed) {
-    await IOUtils.writeUTF8(path, out);
-    log('private-dsh: default model synced from desktop (' + provider + '/' + model + ')');
-  }
+  var bridge = [
+    '- insert:',
+    '    - id: dsh-zotero-bridge',
+    '      name: dsh-zotero-bridge',
+  ].join('\n');
+  // Strip any bridge insert that may already be in the desktop patch.
+  var clean = base.replace(/^- insert:\n(?:    [^\n]*\n)*?    - id: dsh-zotero-bridge\n(?:    [^\n]*\n)*/gm, '');
+  var out = clean.replace(/\s*$/, '') + '\n' + bridge + '\n';
+  var prior = '';
+  try { prior = await IOUtils.readUTF8(path); } catch (_error) {}
+  if (prior === out) return;
+  await IOUtils.writeUTF8(path, out);
+  log('private-dsh: provider patch synced from desktop');
 }
 
 /**
