@@ -23,7 +23,7 @@ def content_cutoff(arr):
     start = int(h * 0.45)
     for y in range(start, h - 4):
         if all(white[y + k] > 0.93 for k in range(4)):
-            return max(1, y - 75)
+            return max(1, y - 8)
     return int(h * 0.62)
 
 
@@ -51,6 +51,12 @@ for item in catalog:
     dst = images_dir / f'perch-{ident}.webp'
     # Displayed at ~150x80 CSS px; 1100px keeps crisp HiDPI while staying small.
     out.thumbnail((1100, 700), Image.LANCZOS)
+    # Unify every theme to the same transparent canvas, bottom-aligned so her
+    # folded arms always rest exactly on the composer's top edge.
+    CANVAS_W, CANVAS_H = 1100, 580
+    canvas = Image.new('RGBA', (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
+    canvas.paste(out, ((CANVAS_W - out.width) // 2, CANVAS_H - out.height), out)
+    out = canvas
     out.save(dst, 'WEBP', quality=88, method=6)
     item['perchImage'] = f'images/perch-{ident}.webp'
     print(f'{ident}: cut={cut} {out.size} -> {dst.name} ({dst.stat().st_size} bytes)')

@@ -25,9 +25,11 @@ const BASE = [
   'dark navy blue maid dress with white frilled apron and small blue whale emblem,',
   'white maid headband, blue bow on the right, dark blue whale-fin ears, blue whale tail,',
   'big blue eyes, same face and art style.',
-  'Change ONLY the pose and holiday outfit: she is now lying prone with her chin resting',
-  'on her folded arms on the top edge of a white rounded chat input box,',
-  'only upper body and head visible, looking cute and relaxed.',
+  'Change ONLY the pose and holiday outfit: she is now lying prone horizontally flat',
+  'on the top edge of a white rounded chat input box, with both arms folded neatly',
+  'in front and her chin resting on her arms, only upper body and head visible,',
+  'looking cute and relaxed. Her legs and shoes are completely hidden below the box;',
+  'do NOT show raised feet, kicked-up legs, or any standing posture.',
   'Clean solid white background, no text, no watermark, horizontal composition.',
 ].join(' ')
 
