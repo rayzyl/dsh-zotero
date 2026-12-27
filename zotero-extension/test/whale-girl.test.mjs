@@ -15,6 +15,11 @@ for (const name of readdirSync(join(assetDir, 'images'))) {
   images[name.replace(/\.webp$/, '')] = 'data:image/webp;base64,'
     + readFileSync(join(assetDir, 'images', name)).toString('base64')
 }
+const perch = {}
+for (const item of catalog) {
+  perch[item.id] = 'data:image/svg+xml;charset=utf-8,'
+    + encodeURIComponent(readFileSync(join(assetDir, item.perch), 'utf8'))
+}
 
 function fakeNode(tag) {
   const node = {
@@ -57,7 +62,10 @@ test('embedded image library covers every holiday, season and activity pose', ()
   }
   for (const item of catalog) {
     assert.equal(item.image, `images/${item.id}.webp`, `${item.id} image path`)
+    assert.ok(perch[item.id], `missing lying pose ${item.perch}`)
+    assert.match(decodeURIComponent(perch[item.id]), /<svg[\s\S]*id="wlgGirl"/)
   }
+  assert.ok(images.avatar, 'avatar image')
 })
 
 test('built assets module embeds the WebP illustrations and avatar', () => {
@@ -71,7 +79,7 @@ test('createWhaleGirl mounts an img, switches outfits and activity poses, perche
   const ns = loadMascot()
   const document = { createElement: (tag) => fakeNode(tag) }
   const container = fakeNode('div')
-  const wg = ns.whaleGirl.createWhaleGirl({ document, container, images })
+  const wg = ns.whaleGirl.createWhaleGirl({ document, container, images, perch })
   assert.ok(wg)
   assert.equal(container.children.length, 1)
   const host = wg.element
@@ -87,13 +95,17 @@ test('createWhaleGirl mounts an img, switches outfits and activity poses, perche
   wg.setPerched(true)
   assert.equal(host.getAttribute('data-perched'), 'true')
   assert.match(host.getAttribute('class'), /dsh-wg-perched/)
+  assert.equal(img.getAttribute('src'), perch.christmas, 'lying pose matching outfit')
 
   wg.setActivity('working')
-  assert.equal(img.getAttribute('src'), images.working, 'activity pose overrides outfit')
+  assert.equal(img.getAttribute('src'), perch.christmas, 'stays lying while working')
   assert.match(host.getAttribute('class'), /dsh-wg-perched/, 'perch survives activity change')
 
   wg.setActivity('idle')
-  assert.equal(img.getAttribute('src'), images.christmas, 'outfit restored on idle')
+  assert.equal(img.getAttribute('src'), perch.christmas, 'outfit restored on idle')
+
+  wg.setPerched(false)
+  assert.equal(img.getAttribute('src'), images.christmas, 'standing WebP when not perched')
 
   wg.setTheme('unknown-id')
   assert.equal(host.getAttribute('data-theme'), 'default')

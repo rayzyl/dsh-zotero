@@ -68,13 +68,27 @@
     var perchedState = false;
     var disposed = false;
 
+    function perchImages() {
+      return opts.perch || ns.whaleGirlPerch || {};
+    }
+
     function syncImage() {
       var map = images();
-      var override = ACTIVITY_IMAGES[currentActivity];
-      var id = (override && map[override]) ? override : currentTheme;
-      var src = map[id] || map.default || '';
+      var id = currentTheme;
+      var src = '';
+      if (perchedState) {
+        // Lying/perching pose: head on folded arms, resting on the composer's
+        // top edge in the matching holiday/season outfit.
+        var perch = perchImages();
+        src = perch[currentTheme] || perch.default || '';
+        host.setAttribute('data-image', 'perch-' + currentTheme);
+      } else {
+        var override = ACTIVITY_IMAGES[currentActivity];
+        id = (override && map[override]) ? override : currentTheme;
+        src = map[id] || map.default || '';
+        host.setAttribute('data-image', id);
+      }
       if (src) img.setAttribute('src', src);
-      host.setAttribute('data-image', id);
     }
 
     function syncClass() {
@@ -106,6 +120,7 @@
       perchedState = on;
       host.setAttribute('data-perched', on ? 'true' : 'false');
       syncClass();
+      syncImage();
     }
 
     function onTap() {

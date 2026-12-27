@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const assetDir = join(here, '..', 'assets', 'whale-girl')
 const base = readFileSync(join(assetDir, 'base.svg'), 'utf8').trim()
+const perchBase = readFileSync(join(assetDir, 'perch-base.svg'), 'utf8').trim()
 
 const BASE_STYLE = `
   #wlgGirl { overflow: visible; }
@@ -348,8 +349,8 @@ define({
 })
 
 // ---- Inject outfit/accessory layers into the base SVG ---------------------
-function buildSvg(theme) {
-  let svg = base
+function buildSvg(theme, source) {
+  let svg = source || base
   const style = `<style>${BASE_STYLE}\n${theme.motion || ''}</style>\n`
   svg = svg.replace('</defs>', `</defs>\n  ${style}`)
   const back = theme.outfitBack ? `  <g id="wl-outfit-back">\n${theme.outfitBack}\n  </g>\n` : ''
@@ -388,10 +389,14 @@ writeFileSync(join(assetDir, 'avatar.svg'), AVATAR, 'utf8')
 const catalog = []
 for (const theme of THEMES) {
   const filename = `${theme.id}.svg`
-  writeFileSync(join(assetDir, filename), buildSvg(theme), 'utf8')
+  writeFileSync(join(assetDir, filename), buildSvg(theme, base), 'utf8')
+  const perchFilename = `perch-${theme.id}.svg`
+  writeFileSync(join(assetDir, perchFilename), buildSvg(theme, perchBase), 'utf8')
   catalog.push({
     id: theme.id,
     file: filename,
+    perch: perchFilename,
+    image: `images/${theme.id}.webp`,
     label: theme.label,
     emoji: theme.emoji,
     outfit: theme.outfit,

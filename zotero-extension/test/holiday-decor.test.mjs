@@ -42,12 +42,14 @@ test('holidayForDate returns null on ordinary days and invalid input', () => {
 test('holiday duration scales by importance, minimum 3 days', () => {
   const decor = loadDecor()
   assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).days, 3)
-  assert.equal(decor.holidayForDate(new Date(2025, 1, 13)).id, 'valentine', 'day before')
-  assert.equal(decor.holidayForDate(new Date(2025, 1, 15)).id, 'valentine', 'day after')
-  assert.equal(decor.holidayForDate(new Date(2025, 1, 12)), null, 'outside 3-day window')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 13)), null, 'before start')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).id, 'valentine', 'start day')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 16)).id, 'valentine', 'third day')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 17)), null, 'outside 3-day window')
   assert.equal(decor.holidayForDate(new Date(2026, 1, 20)).id, 'spring', 'Spring Festival 7 days')
-  assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).days >= decor.MIN_HOLIDAY_DAYS, true)
   assert.equal(decor.activeOn(new Date(2026, 4, 2), 5, 1, 1), true, 'clamped to 3 days')
+  assert.equal(decor.holidayForDate(new Date(2026, 11, 27)).id, 'christmas',
+    'Dec 27 is still within the 5-day Christmas window')
 })
 
 test('seasonForDate returns the four seasons on ordinary days', () => {

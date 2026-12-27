@@ -38,7 +38,7 @@
   };
 
   /**
-   * Whether `date` falls in a `days`-long window centered on month/day.
+   * Whether `date` falls in the `days`-long window starting on month/day.
    * `days` is clamped to at least {@link MIN_HOLIDAY_DAYS}.
    *
    * @param {Date} date - local date.
@@ -49,10 +49,8 @@
    */
   function activeOn(date, month, day, days) {
     var span = Math.max(MIN_HOLIDAY_DAYS, days || MIN_HOLIDAY_DAYS);
-    var before = Math.floor((span - 1) / 2);
-    var after = span - 1 - before;
-    var start = new Date(date.getFullYear(), month - 1, day - before);
-    var end = new Date(date.getFullYear(), month - 1, day + after + 1);
+    var start = new Date(date.getFullYear(), month - 1, day);
+    var end = new Date(date.getFullYear(), month - 1, day + span);
     return date >= start && date < end;
   }
 

@@ -11,7 +11,9 @@ here — only the MIT-licensed generated WebP illustrations.
 
 ## Vector base and generated SVG outfits (`base.svg`, `*.svg`)
 
-`base.svg` is derived from [Linzr-lly/dsh-whale-lap](https://github.com/Linzr-lly/dsh-whale-lap)
-`assets/whale-girl.svg` ("趴趴鲸鱼娘", MIT License), which itself references
-`dsh-whale-musume`. The 15 generated `*.svg` outfits and `avatar.svg` are
-original additions by this project (`scripts/generate-whale-girl.mjs`), MIT.
+`perch-base.svg` and `base.svg` are derived from
+[Linzr-lly/dsh-whale-lap](https://github.com/Linzr-lly/dsh-whale-lap)
+`assets/whale-girl.svg` ("趴趴鲸鱼娘", MIT License); `perch-base.svg` is
+recoloured and extended to match the dsh-whale-musume character (navy maid
+dress, apron emblem, whale-fin ears, ahoge, blue bow). The 15 generated
+`perch-*.svg` outfits by this project are MIT.

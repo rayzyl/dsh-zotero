@@ -2088,7 +2088,7 @@
     '}',
     '.dsh-whale-girl-img { width: 100%; height: 100%; object-fit: contain; display: block; }',
     '.dsh-whale-girl.dsh-wg-perched { display: flex; }',
-    '.dsh-whale-girl.dsh-wg-perched .dsh-whale-girl-stage { width: 88px; height: 88px; }',
+    '.dsh-whale-girl.dsh-wg-perched .dsh-whale-girl-stage { width: 150px; height: 80px; }',
     '.dsh-whale-girl.wlg-working .dsh-whale-girl-stage { animation: wlg-work 2.2s ease-in-out infinite; }',
     '.dsh-whale-girl.wlg-listening .dsh-whale-girl-stage { animation: wlg-listen 2s ease-in-out infinite; }',
     '.dsh-whale-girl.wlg-error .dsh-whale-girl-stage { animation: wlg-error 2.4s ease-in-out infinite; }',
