@@ -2073,8 +2073,9 @@
     // on the composer's top edge so the transcript stays fully visible.
     '.dsh-whale-girl {',
     '  display: none;',
-    '  position: absolute; left: 0; right: 0; bottom: 98px;',
-    '  justify-content: center; align-items: flex-end;',
+    '  position: absolute; left: 0; right: 0; bottom: 0;',
+    '  justify-content: flex-end; align-items: flex-end;',
+    '  padding-right: 18px;',
     '  pointer-events: none; z-index: 3;',
     '  transition: bottom .45s cubic-bezier(.22,.9,.3,1.1);',
     '}',
@@ -2086,8 +2087,8 @@
     '  filter: drop-shadow(0 4px 8px rgba(40,90,160,.16));',
     '}',
     '.dsh-whale-girl-img { width: 100%; height: 100%; object-fit: contain; display: block; }',
-    '.dsh-whale-girl.dsh-wg-perched { display: flex; bottom: 98px; }',
-    '.dsh-whale-girl.dsh-wg-perched .dsh-whale-girl-stage { width: 96px; height: 96px; }',
+    '.dsh-whale-girl.dsh-wg-perched { display: flex; }',
+    '.dsh-whale-girl.dsh-wg-perched .dsh-whale-girl-stage { width: 88px; height: 88px; }',
     '.dsh-whale-girl.wlg-working .dsh-whale-girl-stage { animation: wlg-work 2.2s ease-in-out infinite; }',
     '.dsh-whale-girl.wlg-listening .dsh-whale-girl-stage { animation: wlg-listen 2s ease-in-out infinite; }',
     '.dsh-whale-girl.wlg-error .dsh-whale-girl-stage { animation: wlg-error 2.4s ease-in-out infinite; }',
@@ -3957,12 +3958,24 @@
       whaleGirl.setTheme(decor ? decor.id : 'default');
     }
 
-    /** Perch on the composer while chatting; express turn activity. */
+    /** Perch on the composer's top edge while chatting; express turn activity. */
     function updateWhaleGirl() {
       if (!whaleGirl) return;
       var typing = inputEl && typeof inputEl.value === 'string' && inputEl.value.trim() !== '';
       var perched = running || typing || !isFreshSession();
       whaleGirl.setPerched(perched);
+      if (perched && rootEl && composerEl
+          && typeof rootEl.getBoundingClientRect === 'function'
+          && typeof composerEl.getBoundingClientRect === 'function') {
+        var rootRect = rootEl.getBoundingClientRect();
+        var compRect = composerEl.getBoundingClientRect();
+        if (rootRect && compRect) {
+          // Anchor her bottom just over the composer's top border: she lies
+          // ON the edge, never inside the text area.
+          var bottom = Math.max(0, rootRect.bottom - compRect.top - 2);
+          whaleGirl.element.style.bottom = String(bottom) + 'px';
+        }
+      }
       var activity = running ? 'working' : (typing ? 'listening' : 'idle');
       if (!running && statusText && /失败|error|failed/i.test(statusText)) activity = 'error';
       whaleGirl.setActivity(activity);
