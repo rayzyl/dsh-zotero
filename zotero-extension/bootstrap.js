@@ -425,11 +425,13 @@ async function startPrivateDsh() {
       } catch (error) {
         log('private-dsh: seeding failed: ' + messageOf(error));
       }
-      // Keep the private panel's default model in sync with the desktop app.
+      // Keep the private panel's provider list and custom provider bundles in
+      // sync with the desktop app (e.g. vision-toolkit-fixid, qwen).
       try {
         await syncProviderPatch(paths.desktopHome, paths.homeDir);
+        await syncDesktopBundles(paths.desktopHome, paths.homeDir);
       } catch (modelError) {
-        log('private-dsh: provider patch sync failed: ' + messageOf(modelError));
+        log('private-dsh: provider sync failed: ' + messageOf(modelError));
       }
       // The private web profile must be able to import `dsh-zotero-bridge`.
       // The XPI carries the bundle; install it into the profile's node_modules
@@ -448,9 +450,9 @@ async function startPrivateDsh() {
       // rotated key reaches the panel. Only this ref is touched — OAuth records
       // and keys entered in the private web Models page stay per-home.
       try {
-        syncDeepSeekKey(paths.desktopHome, paths.homeDir);
+        await syncCredentials(paths.desktopHome, paths.homeDir);
       } catch (keyError) {
-        log('private-dsh: deepseek key sync failed: ' + messageOf(keyError));
+        log('private-dsh: credential sync failed: ' + messageOf(keyError));
       }
       // The supervisor points the child's TEMP at <home>/tmp and its workdir
       // at <home>/workspace (session cwd, shown as 当前工作目录). Both must
@@ -1695,33 +1697,92 @@ async function syncProviderPatch(desktopHome, homeDir) {
 }
 
 /**
- * Mirror the official DeepSeek API key from the desktop home into the private
- * home. `.credentials.yaml` seeding happens once; without this a rotated key
- * would only reach the panel after a full re-seed, and the old (dead) key
- * made `deepseek-official` fail every turn.
+ * Mirror the desktop's user-installed bundles (and their package list) into
+ * the private web profile. Custom LLM providers such as `vision-toolkit-fixid`
+ * and `qwen` are contributed by plugin bundles installed in the desktop's
+ * `node_modules`; copying only `cordis.patch.yml` left their config rows
+ * without the code that registers the providers, so the panel's model menu
+ * was missing them.
  *
- * Only the `DEEPSEEK_API_KEY` ref is touched. OAuth records and any keys the
- * user entered through the private web Models page are left alone.
- *
- * @param {string} desktopHome - `<harness home>` holding the source file.
- * @param {string} homeDir - the private home to receive the mirror.
- * @returns {void}
+ * @param {string} desktopHome - `<harness home>` holding the desktop profile.
+ * @param {string} homeDir - the private home.
+ * @returns {Promise<void>}
  */
-function syncDeepSeekKey(desktopHome, homeDir) {
-  var source = Zotero.File.getContents(desktopHome + '\\.credentials.yaml');
-  var hit = /^  DEEPSEEK_API_KEY: (\S+)$/m.exec(source);
-  if (!hit) return;
-  var path = homeDir + '\\.credentials.yaml';
-  var target = Zotero.File.getContents(path);
-  if (/^  DEEPSEEK_API_KEY: \S+$/m.test(target)) {
-    target = target.replace(/^  DEEPSEEK_API_KEY: \S+$/m, '  DEEPSEEK_API_KEY: ' + hit[1]);
-  } else if (/^refs:$/m.test(target)) {
-    target = target.replace(/^refs:$/m, 'refs:\n  DEEPSEEK_API_KEY: ' + hit[1]);
-  } else {
-    target = target.replace(/\s*$/, '') + '\nrefs:\n  DEEPSEEK_API_KEY: ' + hit[1] + '\n';
+async function syncDesktopBundles(desktopHome, homeDir) {
+  var desktopPkgPath = desktopHome + '\\profiles\\desktop\\package.json';
+  var sourceNodeModules = desktopHome + '\\profiles\\desktop\\node_modules';
+  var targetNodeModules = homeDir + '\\profiles\\web\\node_modules';
+  var desktopPkg;
+  try { desktopPkg = JSON.parse(await IOUtils.readUTF8(desktopPkgPath)); } catch (_error) { return; }
+  var sourceBundles = desktopPkg && desktopPkg.dsh && desktopPkg.dsh.profile
+    && desktopPkg.dsh.profile.bundles;
+  if (!Array.isArray(sourceBundles)) return;
+
+  var bundles = [];
+  for (var i = 0; i < sourceBundles.length; i++) {
+    var name = sourceBundles[i];
+    if (name === '@deepseek-ai/dsh-desktop-host') name = '@deepseek-ai/dsh-web-app';
+    if (bundles.indexOf(name) === -1) bundles.push(name);
   }
-  IOUtils.writeUTF8(path, target);
-  log('private-dsh: deepseek api key mirrored from desktop home');
+  if (bundles.indexOf('dsh-zotero-bridge') === -1) bundles.push('dsh-zotero-bridge');
+
+  var webPkgPath = homeDir + '\\profiles\\web\\package.json';
+  var webPkg;
+  try { webPkg = JSON.parse(await IOUtils.readUTF8(webPkgPath)); } catch (_error) { return; }
+  if (!webPkg.dsh) webPkg.dsh = {};
+  if (!webPkg.dsh.profile) webPkg.dsh.profile = {};
+  var changed = JSON.stringify(webPkg.dsh.profile.bundles) !== JSON.stringify(bundles);
+  webPkg.dsh.profile.bundles = bundles;
+  if (changed) await IOUtils.writeUTF8(webPkgPath, JSON.stringify(webPkg, null, 2) + '\n');
+
+  for (var b = 0; b < bundles.length; b++) {
+    var bundle = bundles[b];
+    if (bundle.indexOf('@deepseek-ai/') === 0) continue; // built into the DSH install
+    var src = sourceNodeModules + '\\' + bundle.split('/').join('\\');
+    var dst = targetNodeModules + '\\' + bundle.split('/').join('\\');
+    if (!(await ioExists(src + '\\package.json'))) continue;
+    var srcVer = await versionOf(src + '\\package.json');
+    var dstVer = await versionOf(dst + '\\package.json');
+    if (srcVer !== null && srcVer === dstVer) continue;
+    await IOUtils.copy(src, dst, { recursive: true, noOverwrite: false });
+    log('private-dsh: synced bundle ' + bundle + ' (' + String(srcVer) + ')');
+  }
+}
+
+/** Read a package.json version, or null when absent/unparseable. */
+async function versionOf(path) {
+  try {
+    return String(JSON.parse(await IOUtils.readUTF8(path)).version || '');
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+/**
+ * Mirror credential refs and environment files from the desktop home into
+ * the private home on every start. The desktop is the source of truth for
+ * API keys (QWEN_API_KEY, FIXID_API_KEY, ANIONEX_FREE_VISION, ...); without
+ * a full refresh, providers added or rotated on the desktop are absent from
+ * the panel's model catalog or fail with MISSING_CREDENTIAL.
+ *
+ * @param {string} desktopHome - `<harness home>` holding the source files.
+ * @param {string} homeDir - the private home to receive the mirror.
+ * @returns {Promise<void>}
+ */
+async function syncCredentials(desktopHome, homeDir) {
+  var files = ['.credentials.yaml', '.env', 'settings.yaml'];
+  for (var i = 0; i < files.length; i++) {
+    var src = desktopHome + '\\' + files[i];
+    var dst = homeDir + '\\' + files[i];
+    var source;
+    try { source = await IOUtils.readUTF8(src); } catch (_error) { continue; }
+    var prior = '';
+    try { prior = await IOUtils.readUTF8(dst); } catch (_error) {}
+    if (prior === source) continue;
+    await IOUtils.writeUTF8(dst, source);
+  }
+  log('private-dsh: credentials mirrored from desktop home');
 }
 
 /** Stop the current client if one exists; never throws. */
