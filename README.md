@@ -2,7 +2,7 @@
 
 **English** | [中文](README.zh.md)
 
-[![Latest release](https://img.shields.io/github/v/release/1583477320/dsh-zotero)](https://github.com/1583477320/dsh-zotero/releases)
+[![Latest release](https://img.shields.io/github/v/release/rayzyl/dsh-zotero)](https://github.com/rayzyl/dsh-zotero/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Lets your local **DeepSeek Harness (dsh)** read and write the Zotero library you are using, with a chat panel docked in Zotero's sidebar.
@@ -12,7 +12,7 @@ Lets your local **DeepSeek Harness (dsh)** read and write the Zotero library you
 A Zotero 10 add-on made of two parts:
 
 - **Zotero extension (XPI)**: reads and writes your live library and renders the sidebar chat panel
-- **Dedicated background dsh**: the extension spawns its own isolated dsh instance on startup (separate home / port / sessions, never touching the desktop app) and kills it when Zotero closes
+- **Direct desktop connection**: the bridge bundle runs inside your desktop dsh; Zotero connects straight to that instance, sharing sessions, model config and credentials — desktop model edits take effect immediately with no restart
 
 dsh gets **12 Zotero tools** over a token-authenticated WebSocket; the sidebar panel shares that same connection. On first run the extension copies your desktop model config and credentials into the private home — **no pnpm, no local checkout required**.
 
@@ -48,7 +48,7 @@ dsh gets **12 Zotero tools** over a token-authenticated WebSocket; the sidebar p
 
 ## Installation
 
-1. Download the latest `dsh-zotero.xpi` from [Releases](https://github.com/1583477320/dsh-zotero/releases)
+1. Download the latest `dsh-zotero.xpi` from [Releases](https://github.com/rayzyl/dsh-zotero/releases)
 2. In Zotero: **Tools → Add-ons** → gear icon → **Install Add-on From File…** → pick the XPI
 3. Restart Zotero
 
@@ -66,7 +66,7 @@ On first run the extension creates the private dsh environment (`dsh-zotero\.dsh
 - **Update**: repeat installation steps 1–2 (a higher version number takes effect)
 - **Uninstall**: remove dsh-zotero from Add-ons; private-home data stays in your Zotero profile — delete the `dsh-zotero` directory there to clean up
 
-Auto-update feed: [update.json](https://1583477320.github.io/dsh-zotero/update.json).
+Auto-update feed: [update.json](https://rayzyl.github.io/dsh-zotero/update.json).
 
 ## Development
 

@@ -798,16 +798,10 @@ async function _doStartup(rootURI) {
     },
   });
 
-  // -- 8. private background dsh ------------------------------------------
-  // Spawn the extension's OWN dsh instance (private DSH_HOME inside the Zotero
-  // profile) so the panel never attaches to the user's desktop dsh. Failure is
-  // non-fatal: the error is surfaced in the menu and the client simply waits.
-  await startPrivateDsh();
-  if (_shutdownRequested) return;
-
-  // -- 8a. token -----------------------------------------------------------
-  // Prefer the private instance's own bridge token; a user-configured pref
-  // wins only when the private instance is unavailable.
+  // -- 8. desktop dsh direct connection -------------------------------------
+  // The bridge bundle is already loaded by the user's desktop dsh. Zotero
+  // connects straight to that instance (zero-delay shared sessions, model
+  // catalog, credentials and capabilities); no private child is spawned.
   var token = await readBridgeToken();
   if (_shutdownRequested) return;
 
@@ -815,12 +809,8 @@ async function _doStartup(rootURI) {
   var discovery = ns.discovery.createDiscovery({
     fetchImpl: fetchImpl,
     rememberedUrl: readRememberedConfigUrl(),
-    // Only ever connect to the extension's own background instance. `null`
-    // when it is not up yet, so discovery waits instead of falling through to
-    // the user's desktop dsh on a shared port.
-    privateUrlProvider: function () {
-      return _supervisor ? _supervisor.getInfo() : null;
-    },
+    // Discover the running desktop dsh via its bridge beacon (43199..43208)
+    // and legacy ports; never fall back to an arbitrary remote URL.
     onFound: function (configUrl, payload) {
       rememberConfigUrl(configUrl);
       // Expose the discovered ws URL to the menu (status detail + panel row).
@@ -968,10 +958,6 @@ async function _doStartup(rootURI) {
   } else {
     log('connection disabled by user (' + PREF_ENABLED + '=false); client left idle');
   }
-  var paths = privateHomePaths();
-  if (paths && paths.desktopHome) {
-    startDesktopConfigWatch(paths.desktopHome, paths.homeDir);
-  }
   log('ready (Zotero ' + (typeof Zotero.version === 'string' ? Zotero.version : '?')
     + ', token ' + (token === '' ? 'EMPTY' : 'present')
     + ', connection ' + (enabledAtStart ? 'on' : 'paused') + ')');
@@ -1113,27 +1099,17 @@ function resolveZoteroTabs(win) {
  * @returns {Promise<string>} the token (possibly empty).
  */
 async function readBridgeToken() {
-  // 1. The private background instance's own token wins: it is the authority
-  //    for the bridge this extension spawns and talks to.
-  try {
-    var privateHome = privateHomePaths();
-    if (privateHome) {
-      var sep = privateHome.homeDir.indexOf('\\') !== -1 ? '\\' : '/';
-      var privateTokenFile = privateHome.homeDir + sep + 'zotero-bridge-token';
-      if (typeof IOUtils !== 'undefined' && IOUtils && typeof IOUtils.readUTF8 === 'function') {
-        try {
-          var privateToken = await IOUtils.readUTF8(privateTokenFile);
-          if (typeof privateToken === 'string' && privateToken.trim() !== '') {
-            log('token from private dsh home');
-            return privateToken.trim();
-          }
-        } catch (_privateUnread) {
-          // private dsh may not have written its token yet
-        }
+  // Direct connection: the desktop dsh owns ~/.dsh/zotero-bridge-token, so
+  // its token is the authority for the bridge we talk to.
+  var paths = privateHomePaths();
+  if (paths && paths.desktopHome) {
+    try {
+      var desktopToken = await IOUtils.readUTF8(paths.desktopHome + '\\zotero-bridge-token');
+      if (typeof desktopToken === 'string' && desktopToken.trim() !== '') {
+        log('token from desktop dsh home');
+        return desktopToken.trim();
       }
-    }
-  } catch (_error) {
-    // fall through to the pref / legacy token
+    } catch (_error) {}
   }
 
   try {

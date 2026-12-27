@@ -2,7 +2,7 @@
 
 [English](README.md) | **中文**
 
-[![Latest release](https://img.shields.io/github/v/release/1583477320/dsh-zotero)](https://github.com/1583477320/dsh-zotero/releases)
+[![Latest release](https://img.shields.io/github/v/release/rayzyl/dsh-zotero)](https://github.com/rayzyl/dsh-zotero/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 让本地 **DeepSeek Harness（dsh）** 直接读写你正在使用的 Zotero 文库，并在 Zotero 侧栏提供对话助手。
@@ -12,9 +12,9 @@
 一个 Zotero 10 插件，由两部分组成：
 
 - **Zotero 扩展（XPI）**：读写实时文库，并在侧栏渲染聊天面板
-- **专属后台 dsh**：扩展启动时自动拉起一个独立 dsh 实例（独立 home / 端口 / 会话，与桌面端隔离），关闭 Zotero 时自动退出
+- **直连桌面 dsh**：桥接包已随桌面 dsh 加载，Zotero 直接连到你的桌面实例，共享同一份会话、模型配置与凭据——在桌面端改模型或加图片输入能力，侧栏立即生效，无需重启
 
-dsh 通过一条带 token 的 WebSocket 拿到 **12 个 Zotero 工具**；侧栏面板与这些工具共用同一条连接。首次启动会自动把桌面端的模型配置与凭据同步到专属 home，**无需 pnpm / 无需本地源码**。
+dsh 通过一条带 token 的 WebSocket 拿到 **12 个 Zotero 工具**；侧栏面板与这些工具共用同一条连接。
 
 ## 能做什么
 
