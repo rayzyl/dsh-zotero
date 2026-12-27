@@ -17,8 +17,8 @@ for (const name of readdirSync(join(assetDir, 'images'))) {
 }
 const perch = {}
 for (const item of catalog) {
-  perch[item.id] = 'data:image/svg+xml;charset=utf-8,'
-    + encodeURIComponent(readFileSync(join(assetDir, item.perch), 'utf8'))
+  perch[item.id] = 'data:image/webp;base64,'
+    + readFileSync(join(assetDir, item.perchImage)).toString('base64')
 }
 
 function fakeNode(tag) {
@@ -62,8 +62,8 @@ test('embedded image library covers every holiday, season and activity pose', ()
   }
   for (const item of catalog) {
     assert.equal(item.image, `images/${item.id}.webp`, `${item.id} image path`)
-    assert.ok(perch[item.id], `missing lying pose ${item.perch}`)
-    assert.match(decodeURIComponent(perch[item.id]), /<svg[\s\S]*id="wlgGirl"/)
+    assert.ok(perch[item.id], `missing lying pose ${item.perchImage}`)
+    assert.ok(perch[item.id].startsWith('data:image/webp;base64,'))
   }
   assert.ok(images.avatar, 'avatar image')
 })

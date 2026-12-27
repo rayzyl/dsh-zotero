@@ -5,3 +5,5 @@ coverage/
 .artifacts/
 *.tsbuildinfo
 zotero-extension/src/bridge-bundle.js
+
+zotero-extension/assets/whale-girl/images/raw/
