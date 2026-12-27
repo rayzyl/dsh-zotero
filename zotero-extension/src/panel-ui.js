@@ -5692,7 +5692,9 @@
         return;
       }
       if (method === 'session/projection') {
-        // Projection changes only refresh model/permission chips in v1.
+        // Live projection frames carry modelSelection.next / permission changes;
+        // re-read the current session's projections so the chips follow DSH.
+        if (currentSessionId !== null) void refreshSessionControls();
         return;
       }
 

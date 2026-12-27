@@ -1255,6 +1255,22 @@ class EventGeneration {
           })
           continue
         }
+        if (isRecordLike(next.value) && next.value.type === 'projection') {
+          // DSH 0.3.0 emits live projection frames on session/follow (model,
+          // permission, stats). Forward them so the panel chip stays in sync;
+          // treating them as invalid used to kill the follow pump.
+          this.queue.push({
+            rpcId: randomId(),
+            method: 'session/projection',
+            payload: {
+              type: 'session/projection',
+              sessionId,
+              seq: next.value.seq,
+              changes: next.value.changes,
+            },
+          })
+          continue
+        }
         if (!isSessionEventEntry(next.value)) {
           throw new TypeError('session/follow emitted an invalid incremental frame')
         }
