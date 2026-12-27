@@ -765,12 +765,12 @@
         removeSafe(style);
         return null;
       }
-      // Seasonal header tint + ornament on holidays (auto-detected from today).
-      var holiday = ns.holidayDecor && typeof ns.holidayDecor.holidayForDate === 'function'
-        ? ns.holidayDecor.holidayForDate(new Date())
+      // Holiday first, then four-season theme (auto-detected from today).
+      var decor = ns.holidayDecor && typeof ns.holidayDecor.decorationForDate === 'function'
+        ? ns.holidayDecor.decorationForDate(new Date())
         : null;
-      if (holiday) {
-        ns.holidayDecor.decorate(built.panel, built.header, document, holiday);
+      if (decor) {
+        ns.holidayDecor.decorate(built.panel, built.header, document, decor);
       }
 
       var record = {
@@ -1136,7 +1136,8 @@
     // Subtle seasonal tint on the header and a small ornament beside the title.
     // Particles live in the header only (pointer-events:none) so the transcript
     // stays perfectly readable and clickable.
-    '.dsh-holiday .dsh-zotero-panel-header {',
+    '.dsh-holiday .dsh-zotero-panel-header,',
+    '.dsh-season .dsh-zotero-panel-header {',
     '  background-image: linear-gradient(90deg, var(--holiday-wash, rgba(255, 200, 120, 0.22)), transparent 75%);',
     '  border-bottom-color: var(--holiday-line, #e8c48a);',
     '}',
@@ -1160,6 +1161,11 @@
     '.dsh-holiday-midautumn { --holiday-wash: rgba(240, 200, 120, 0.22); --holiday-line: #e3c88c; }',
     '.dsh-holiday-national { --holiday-wash: rgba(230, 100, 85, 0.18); --holiday-line: #e4a49a; }',
     '.dsh-holiday-halloween { --holiday-wash: rgba(230, 140, 70, 0.20); --holiday-line: #e4b184; }',
+    // Four-season palettes (used on non-holiday days).
+    '.dsh-season-spring { --holiday-wash: rgba(240, 175, 195, 0.14); --holiday-line: #e3c0cb; }',
+    '.dsh-season-summer { --holiday-wash: rgba(250, 205, 120, 0.16); --holiday-line: #e6cf9e; }',
+    '.dsh-season-autumn { --holiday-wash: rgba(220, 155, 100, 0.17); --holiday-line: #dfb995; }',
+    '.dsh-season-winter { --holiday-wash: rgba(150, 190, 225, 0.16); --holiday-line: #b9d1e4; }',
     '@media (prefers-reduced-motion: reduce) {',
     '  .dsh-holiday-ornament { animation: none; }',
     '}',

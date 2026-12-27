@@ -9,15 +9,19 @@ function loadDecor() {
   return ns.holidayDecor
 }
 
-test('holidayForDate knows fixed holidays', () => {
+test('holidayForDate knows fixed holidays and their durations', () => {
   const decor = loadDecor()
   assert.equal(decor.holidayForDate(new Date(2026, 0, 1)).id, 'newyear')
-  assert.equal(decor.holidayForDate(new Date(2026, 1, 14)).id, 'valentine')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).id, 'valentine')
   assert.equal(decor.holidayForDate(new Date(2026, 4, 1)).id, 'labour')
   assert.equal(decor.holidayForDate(new Date(2026, 9, 1)).id, 'national')
   assert.equal(decor.holidayForDate(new Date(2026, 9, 31)).id, 'halloween')
   assert.equal(decor.holidayForDate(new Date(2026, 11, 25)).id, 'christmas')
   assert.equal(decor.holidayForDate(new Date(2026, 11, 31)).id, 'newyear-eve')
+  for (const m of [0, 1, 4, 5, 9, 11]) {
+    const h = decor.holidayForDate(new Date(2026, m, 1))
+    if (h) assert.ok(h.days >= decor.MIN_HOLIDAY_DAYS, `${h.id} lasts >= 3 days`)
+  }
 })
 
 test('holidayForDate knows lunar holidays per year', () => {
@@ -35,11 +39,33 @@ test('holidayForDate returns null on ordinary days and invalid input', () => {
   assert.equal(decor.holidayForDate(new Date('nope')), null)
 })
 
-test('holiday windows cover adjacent days', () => {
+test('holiday duration scales by importance, minimum 3 days', () => {
   const decor = loadDecor()
-  assert.equal(decor.holidayForDate(new Date(2026, 11, 24)).id, 'christmas')
-  assert.equal(decor.holidayForDate(new Date(2026, 11, 26)).id, 'christmas')
-  assert.equal(decor.holidayForDate(new Date(2026, 0, 2)).id, 'newyear')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).days, 3)
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 13)).id, 'valentine', 'day before')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 15)).id, 'valentine', 'day after')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 12)), null, 'outside 3-day window')
+  assert.equal(decor.holidayForDate(new Date(2026, 1, 20)).id, 'spring', 'Spring Festival 7 days')
+  assert.equal(decor.holidayForDate(new Date(2025, 1, 14)).days >= decor.MIN_HOLIDAY_DAYS, true)
+  assert.equal(decor.activeOn(new Date(2026, 4, 2), 5, 1, 1), true, 'clamped to 3 days')
+})
+
+test('seasonForDate returns the four seasons on ordinary days', () => {
+  const decor = loadDecor()
+  assert.equal(decor.seasonForDate(new Date(2026, 2, 10)).id, 'spring')
+  assert.equal(decor.seasonForDate(new Date(2026, 6, 10)).id, 'summer')
+  assert.equal(decor.seasonForDate(new Date(2026, 10, 12)).id, 'autumn')
+  assert.equal(decor.seasonForDate(new Date(2026, 11, 27)).id, 'winter')
+})
+
+test('decorationForDate prefers holidays over seasons and always decorates', () => {
+  const decor = loadDecor()
+  const christmas = decor.decorationForDate(new Date(2026, 11, 25))
+  assert.equal(christmas.kind, 'holiday')
+  assert.equal(christmas.id, 'christmas')
+  const ordinary = decor.decorationForDate(new Date(2026, 10, 12))
+  assert.equal(ordinary.kind, 'season')
+  assert.equal(ordinary.id, 'autumn')
 })
 
 function fakeNode(tag) {
@@ -66,23 +92,27 @@ function fakeNode(tag) {
   return node
 }
 
-test('decorate adds a themed class and an ornament before the close button', () => {
+test('decorate adds themed class and ornament for holidays and seasons', () => {
   const decor = loadDecor()
   const document = { createElement: (tag) => fakeNode(tag) }
-  const panel = fakeNode('vbox')
-  panel.setAttribute('class', 'dsh-zotero-panel')
-  const header = fakeNode('hbox')
-  const close = fakeNode('toolbarbutton')
-  close.setAttribute('class', 'dsh-zotero-panel-close')
-  header.appendChild(close)
+  function makePanel() {
+    const panel = fakeNode('vbox')
+    panel.setAttribute('class', 'dsh-zotero-panel')
+    const header = fakeNode('hbox')
+    const close = fakeNode('toolbarbutton')
+    close.setAttribute('class', 'dsh-zotero-panel-close')
+    header.appendChild(close)
+    return { panel, header }
+  }
+  const a = makePanel()
+  const holidayOrnament = decor.decorate(a.panel, a.header, document, decor.decorationForDate(new Date(2026, 11, 25)))
+  assert.equal(a.panel.getAttribute('class'), 'dsh-zotero-panel dsh-holiday dsh-holiday-christmas')
+  assert.equal(holidayOrnament.textContent, '❄️')
+  assert.equal(a.header.children[0], holidayOrnament, 'ornament sits before close button')
 
-  const holiday = decor.holidayForDate(new Date(2026, 11, 25))
-  const ornament = decor.decorate(panel, header, document, holiday)
-
-  assert.equal(panel.getAttribute('class'), 'dsh-zotero-panel dsh-holiday dsh-holiday-christmas')
-  assert.ok(ornament)
-  assert.equal(ornament.getAttribute('class'), 'dsh-holiday-ornament')
-  assert.equal(ornament.textContent, '❄️')
-  assert.equal(header.children[0], ornament, 'ornament sits before close button')
-  assert.equal(decor.decorate(panel, header, document, null), null, 'no decoration off-season')
+  const b = makePanel()
+  const seasonOrnament = decor.decorate(b.panel, b.header, document, decor.decorationForDate(new Date(2026, 10, 12)))
+  assert.equal(b.panel.getAttribute('class'), 'dsh-zotero-panel dsh-season dsh-season-autumn')
+  assert.equal(seasonOrnament.textContent, '🍂')
+  assert.equal(decor.decorate(b.panel, b.header, document, null), null)
 })
