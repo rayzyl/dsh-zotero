@@ -1,6 +1,6 @@
-"""Post-process generated perched whale-girl illustrations.
+"""Post-process reference-matched perched whale-girl illustrations.
 
-Crops off the drawn chat box, removes the white background (soft alpha),
+Detects the drawn chat box border, removes the white background (soft alpha),
 trims to content, and writes transparent WebP assets `perch-<id>.webp`
 plus updates catalog.json with `perchImage`.
 """
@@ -10,12 +10,22 @@ import numpy as np
 from PIL import Image
 
 asset_dir = Path(__file__).resolve().parent.parent / 'assets' / 'whale-girl'
-raw_dir = asset_dir / 'images' / 'raw'
+raw_dir = asset_dir / 'images' / 'raw-ref'
 images_dir = asset_dir / 'images'
 catalog_path = asset_dir / 'catalog.json'
 catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
 
-CROP_Y = 700  # girl's arms end ~y=715; drawn chat box top arc ~y=700+
+
+def content_cutoff(arr):
+    """Find the first row (past the character) where the drawn chat box begins."""
+    h = arr.shape[0]
+    white = (arr.min(axis=2) > 236).mean(axis=1)
+    start = int(h * 0.45)
+    for y in range(start, h - 4):
+        if all(white[y + k] > 0.93 for k in range(4)):
+            return max(1, y - 75)
+    return int(h * 0.62)
+
 
 for item in catalog:
     ident = item['id']
@@ -24,23 +34,25 @@ for item in catalog:
         print(f'missing {src}')
         continue
     im = Image.open(src).convert('RGB')
-    arr = np.array(im)[:CROP_Y, :, :].astype(np.float32)
-    # White / near-white background -> transparent with a soft edge.
+    arr = np.array(im)
+    cut = content_cutoff(arr)
+    arr = arr[:cut, :, :].astype(np.float32)
     minc = arr.min(axis=2)
     alpha = np.clip((248.0 - minc) / 18.0 * 255.0, 0, 255).astype(np.uint8)
-    # Suppress faint paper-grey noise across the background.
     alpha[minc > 246] = 0
     rgba = np.dstack([arr.astype(np.uint8), alpha])
     out = Image.fromarray(rgba, 'RGBA')
     bbox = out.getbbox()
     if bbox:
-        pad = 12
+        pad = 10
         x0, y0, x1, y1 = bbox
         out = out.crop((max(0, x0 - pad), max(0, y0 - pad),
                         min(out.width, x1 + pad), min(out.height, y1 + pad)))
     dst = images_dir / f'perch-{ident}.webp'
+    # Displayed at ~150x80 CSS px; 1100px keeps crisp HiDPI while staying small.
+    out.thumbnail((1100, 700), Image.LANCZOS)
     out.save(dst, 'WEBP', quality=88, method=6)
     item['perchImage'] = f'images/perch-{ident}.webp'
-    print(f'{ident}: {out.size} -> {dst.name} ({dst.stat().st_size} bytes)')
+    print(f'{ident}: cut={cut} {out.size} -> {dst.name} ({dst.stat().st_size} bytes)')
 
 catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
