@@ -3,8 +3,8 @@
     "dsh-zotero@yuelei.github.io": {
       "updates": [
         {
-          "version": "0.3.130",
-          "update_link": "https://github.com/rayzyl/dsh-zotero/releases/download/v0.3.130/dsh-zotero.xpi",
+          "version": "0.3.131",
+          "update_link": "https://github.com/rayzyl/dsh-zotero/releases/download/v0.3.131/dsh-zotero.xpi",
           "applications": {
             "zotero": {
               "strict_min_version": "10.0"
