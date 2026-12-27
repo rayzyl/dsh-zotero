@@ -765,6 +765,13 @@
         removeSafe(style);
         return null;
       }
+      // Seasonal header tint + ornament on holidays (auto-detected from today).
+      var holiday = ns.holidayDecor && typeof ns.holidayDecor.holidayForDate === 'function'
+        ? ns.holidayDecor.holidayForDate(new Date())
+        : null;
+      if (holiday) {
+        ns.holidayDecor.decorate(built.panel, built.header, document, holiday);
+      }
 
       var record = {
         window: window,
@@ -1124,6 +1131,37 @@
     '  .dsh-zotero-panel-close { color: #9a9aa6; }',
     '  .dsh-zotero-panel-close:hover { background-color: #2e2e38; color: #ffffff; }',
     '  .dsh-zotero-panel-placeholder { color: #9a9aa6; }',
+    '}',
+    // -- holiday decoration ---------------------------------------------------
+    // Subtle seasonal tint on the header and a small ornament beside the title.
+    // Particles live in the header only (pointer-events:none) so the transcript
+    // stays perfectly readable and clickable.
+    '.dsh-holiday .dsh-zotero-panel-header {',
+    '  background-image: linear-gradient(90deg, var(--holiday-wash, rgba(255, 200, 120, 0.22)), transparent 75%);',
+    '  border-bottom-color: var(--holiday-line, #e8c48a);',
+    '}',
+    '.dsh-holiday-ornament {',
+    '  flex: 0 0 auto; font-size: 15px; line-height: 1;',
+    '  margin-right: 4px; opacity: 0.92;',
+    '  animation: dsh-holiday-bob 3.6s ease-in-out infinite;',
+    '}',
+    '@keyframes dsh-holiday-bob {',
+    '  0%, 100% { transform: translateY(0); }',
+    '  50% { transform: translateY(-2px); }',
+    '}',
+    // Per-holiday palettes.
+    '.dsh-holiday-christmas { --holiday-wash: rgba(120, 180, 230, 0.22); --holiday-line: #a9cde8; }',
+    '.dsh-holiday-newyear, .dsh-holiday-newyear-eve { --holiday-wash: rgba(255, 205, 110, 0.24); --holiday-line: #e9c477; }',
+    '.dsh-holiday-spring { --holiday-wash: rgba(235, 90, 75, 0.20); --holiday-line: #e6a08e; }',
+    '.dsh-holiday-valentine { --holiday-wash: rgba(240, 140, 170, 0.20); --holiday-line: #eab3c6; }',
+    '.dsh-holiday-labour { --holiday-wash: rgba(120, 190, 140, 0.18); --holiday-line: #a8d2b4; }',
+    '.dsh-holiday-dragonboat { --holiday-wash: rgba(120, 180, 130, 0.18); --holiday-line: #a9cfa9; }',
+    '.dsh-holiday-children { --holiday-wash: rgba(255, 195, 100, 0.22); --holiday-line: #edc789; }',
+    '.dsh-holiday-midautumn { --holiday-wash: rgba(240, 200, 120, 0.22); --holiday-line: #e3c88c; }',
+    '.dsh-holiday-national { --holiday-wash: rgba(230, 100, 85, 0.18); --holiday-line: #e4a49a; }',
+    '.dsh-holiday-halloween { --holiday-wash: rgba(230, 140, 70, 0.20); --holiday-line: #e4b184; }',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  .dsh-holiday-ornament { animation: none; }',
     '}',
   ].join('\n');
 

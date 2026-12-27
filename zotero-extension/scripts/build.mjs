@@ -39,6 +39,7 @@ export const XPI_FILES = [
   'src/menu.js',
   'src/panel-ui.js',
   'src/dsh-supervisor.js',
+  'src/holiday-decor.js',
   'src/private-home.js',
   // Vendored TeX→MathML engine (MIT, see vendor/TEMML-LICENSE.txt). Zotero
   // renders MathML natively, so this file is the whole math feature: no fonts,
