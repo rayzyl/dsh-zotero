@@ -1,0 +1,122 @@
+[
+  {
+    "id": "default",
+    "file": "default.svg",
+    "label": "日常水手服",
+    "emoji": "🐋",
+    "outfit": "水手领",
+    "motion": "\n  #wlgSparkles { animation-duration: 4s; }\n  "
+  },
+  {
+    "id": "spring",
+    "file": "spring.svg",
+    "label": "春节唐装",
+    "emoji": "🏮",
+    "outfit": "红唐装 + 金结",
+    "motion": "\n  #wlgArms { transform-origin: 104px 128px; animation: wl-bow 2.8s ease-in-out infinite; }\n  #wl-lantern { animation: wl-lantern 3.4s ease-in-out infinite; transform-origin: 160px 96px; }\n  @keyframes wl-bow { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) scale(.98) } }\n  @keyframes wl-lantern { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(6deg) } }\n  "
+  },
+  {
+    "id": "valentine",
+    "file": "valentine.svg",
+    "label": "情人节粉裙",
+    "emoji": "💗",
+    "outfit": "粉裙 + 爱心发卡",
+    "motion": "\n  #wl-heart { animation: wl-heartbeat 1.8s ease-in-out infinite; transform-origin: 162px 116px; }\n  #wlgTail { animation-duration: 1.8s; }\n  @keyframes wl-heartbeat { 0%,100% { transform: scale(1) } 30% { transform: scale(1.14) } 60% { transform: scale(.96) } }\n  "
+  },
+  {
+    "id": "newyear",
+    "file": "newyear.svg",
+    "label": "元旦派对",
+    "emoji": "🎆",
+    "outfit": "派对帽 + 彩带",
+    "motion": "\n  #wlgHead { animation: wl-cheer 1.6s ease-in-out infinite; }\n  @keyframes wl-cheer { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-4px) rotate(2deg) } }\n  "
+  },
+  {
+    "id": "labour",
+    "file": "labour.svg",
+    "label": "劳动节围裙",
+    "emoji": "🌿",
+    "outfit": "园艺帽 + 围裙",
+    "motion": "\n  #wlgArms { transform-origin: 104px 128px; animation: wl-work 2.2s ease-in-out infinite; }\n  @keyframes wl-work { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(3deg) translateY(2px) } }\n  "
+  },
+  {
+    "id": "dragonboat",
+    "file": "dragonboat.svg",
+    "label": "端午香包",
+    "emoji": "🎋",
+    "outfit": "青绿汉服 + 香包",
+    "motion": "\n  #wl-paddle { animation: wl-paddle 2.4s ease-in-out infinite; transform-origin: 160px 102px; }\n  @keyframes wl-paddle { 0%,100% { transform: rotate(-10deg) } 50% { transform: rotate(12deg) } }\n  "
+  },
+  {
+    "id": "children",
+    "file": "children.svg",
+    "label": "儿童节气球",
+    "emoji": "🎈",
+    "outfit": "背带裤 + 气球",
+    "motion": "\n  #wlgHead { animation: wl-hop 1.8s ease-in-out infinite; }\n  #wl-balloon { animation: wl-balloon 3.2s ease-in-out infinite; transform-origin: 268px 138px; }\n  @keyframes wl-hop { 0%,100% { transform: translateY(0) } 45% { transform: translateY(-5px) } }\n  @keyframes wl-balloon { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(6deg) } }\n  "
+  },
+  {
+    "id": "midautumn",
+    "file": "midautumn.svg",
+    "label": "中秋玉兔",
+    "emoji": "🌕",
+    "outfit": "汉服 + 兔耳",
+    "motion": "\n  #wlgHead { animation: wl-moon 5s ease-in-out infinite; }\n  @keyframes wl-moon { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(3deg) } }\n  "
+  },
+  {
+    "id": "national",
+    "file": "national.svg",
+    "label": "国庆领巾",
+    "emoji": "🇨🇳",
+    "outfit": "红领巾 + 小国旗",
+    "motion": "\n  #wl-flag { animation: wl-flag 3s ease-in-out infinite; transform-origin: 268px 102px; }\n  @keyframes wl-flag { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(6deg) } }\n  "
+  },
+  {
+    "id": "halloween",
+    "file": "halloween.svg",
+    "label": "万圣女巫",
+    "emoji": "🎃",
+    "outfit": "女巫帽 + 披风",
+    "motion": "\n  #wlgHead { animation: wl-float 3.2s ease-in-out infinite; }\n  @keyframes wl-float { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-4px) rotate(2deg) } }\n  "
+  },
+  {
+    "id": "christmas",
+    "file": "christmas.svg",
+    "label": "圣诞帽围巾",
+    "emoji": "🎄",
+    "outfit": "圣诞帽 + 围巾",
+    "motion": "\n  #wl-gift { animation: wl-gift 3s ease-in-out infinite; transform-origin: 164px 120px; }\n  #wlgSparkles { animation-duration: 2.2s; }\n  @keyframes wl-gift { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(5deg) translateY(-2px) } }\n  "
+  },
+  {
+    "id": "season-spring",
+    "file": "season-spring.svg",
+    "label": "春日樱花",
+    "emoji": "🌸",
+    "outfit": "樱花发环 + 纱披",
+    "motion": "\n  #wlgHead { animation-duration: 4.6s; }\n  #wl-flower { animation: wl-sway 4s ease-in-out infinite; transform-origin: 164px 112px; }\n  @keyframes wl-sway { 0%,100% { transform: rotate(-8deg) } 50% { transform: rotate(8deg) } }\n  "
+  },
+  {
+    "id": "season-summer",
+    "file": "season-summer.svg",
+    "label": "夏日草帽",
+    "emoji": "☀️",
+    "outfit": "草帽 + 墨镜",
+    "motion": "\n  #wl-watermelon { animation: wl-relax 3.6s ease-in-out infinite; transform-origin: 166px 112px; }\n  @keyframes wl-relax { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(4deg) } }\n  "
+  },
+  {
+    "id": "season-autumn",
+    "file": "season-autumn.svg",
+    "label": "秋日枫叶",
+    "emoji": "🍂",
+    "outfit": "枫叶披肩 + 贝雷帽",
+    "motion": "\n  #wl-cocoa { animation: wl-sip 4s ease-in-out infinite; transform-origin: 164px 126px; }\n  @keyframes wl-sip { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }\n  "
+  },
+  {
+    "id": "season-winter",
+    "file": "season-winter.svg",
+    "label": "冬日毛线帽",
+    "emoji": "❄️",
+    "outfit": "毛线帽 + 围巾",
+    "motion": "\n  #wlgHead { animation-duration: 4.2s; }\n  #wl-tea { animation: wl-sip 4.5s ease-in-out infinite; transform-origin: 164px 126px; }\n  @keyframes wl-sip { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }\n  "
+  }
+]

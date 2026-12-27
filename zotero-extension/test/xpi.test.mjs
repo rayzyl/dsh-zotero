@@ -27,6 +27,8 @@ const EXPECTED_FILES = [
   'src/panel-ui.js',
   'src/dsh-supervisor.js',
   'src/holiday-decor.js',
+  'src/whale-girl.js',
+  'src/whale-girl-assets.js',
   'src/private-home.js',
   'vendor/temml.min.js',
   // Generated from ../bridge-zotero: the private dsh resolves

@@ -591,11 +591,15 @@
         stringFrom(strings, 'panelClose', FALLBACK_CLOSE));
       setButtonLabel(closeButton, '×');
 
-      // The dsh whale anchors the header to the product identity, matching
-      // the avatar and empty-state marks in the body.
-      var whale = makeElement(document, 'image');
+      // The Q-version whale-girl avatar anchors the header to the product
+      // identity; the full mascot perches on the composer during chat.
+      var whale = makeElement(document, 'div');
       setAttributeSafe(whale, 'class', 'dsh-zotero-panel-whale');
-      setAttributeSafe(whale, 'src', WHALE_URL);
+      setAttributeSafe(whale, 'aria-hidden', 'true');
+      var avatar = ns.whaleGirlAssets && ns.whaleGirlAssets.avatar;
+      if (avatar) {
+        try { whale.innerHTML = String(avatar); } catch (_error) {}
+      }
 
       appendSafe(header, whale);
       appendSafe(header, title);
@@ -1070,12 +1074,14 @@
     '  min-height: 34px;',
     '  padding: 4px 8px;',
     '}',
-    // The dsh whale, sized to sit beside the title without dominating it.
+    // The Q-version whale-girl avatar, sized to sit beside the title.
     '.dsh-zotero-panel-whale {',
-    '  width: 19px; height: 19px;',
+    '  width: 24px; height: 24px;',
+    '  flex: 0 0 auto;',
     '  margin-right: 6px;',
-    '  border-radius: 6px;',
+    '  display: inline-flex; align-items: center; justify-content: center;',
     '}',
+    '.dsh-zotero-panel-whale svg { width: 100%; height: 100%; display: block; }',
     '.dsh-zotero-panel-title {',
     '  color: #101828;',
     '  font-size: 12px;',

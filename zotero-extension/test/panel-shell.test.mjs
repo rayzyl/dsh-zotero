@@ -279,6 +279,7 @@ function collectById(root, id) {
 /** Load menu.js + panel-shell.js in one vm context (shared DSHZotero ns). */
 function loadNs() {
   const { ns, ctx } = loadScriptContext('menu.js', { protocol: false });
+  runScriptInContext(ctx, 'whale-girl-assets.js');
   runScriptInContext(ctx, 'panel-shell.js');
   return ns;
 }
@@ -491,13 +492,11 @@ test('mount() builds a header (whale + title + ×) and a body with a placeholder
   assert.equal(header.children.length, 4, 'whale, title, flexible spacer, close button');
   const [whale, title, spacer, close] = header.children;
 
-  // The dsh whale anchors the header to the product identity.
-  assert.equal(whale.tagName, 'IMAGE');
+  // The Q-version whale-girl avatar anchors the header to the product identity.
+  assert.equal(whale.tagName, 'DIV');
   assert.equal(whale.getAttribute('class'), 'dsh-zotero-panel-whale');
-  const whaleSrc = whale.getAttribute('src');
-  assert.ok(String(whaleSrc).startsWith('data:image/png;base64,'),
-    'the header whale must be an inlined data URI (chrome:// and resource:// both fail on this host)');
-  assert.ok(String(whaleSrc).length > 10000, 'the full PNG must be inlined');
+  assert.match(String(whale.innerHTML), /<svg[\s\S]*<\/svg>/,
+    'the header whale-girl avatar must be an inline SVG');
 
   assert.equal(title.tagName, 'LABEL');
   assert.equal(title.getAttribute('class'), 'dsh-zotero-panel-title');
