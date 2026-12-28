@@ -42,11 +42,11 @@ const THEMES = [
   ['dragonboat', 'green silk shawl and sachet, holding a dragon boat paddle'],
   ['children', 'colorful overalls accents, holding a bunch of colorful balloons'],
   ['midautumn', 'lavender hanfu shawl and white bunny ears, holding a mooncake'],
-  ['national', 'red bow hair accessory and gold star ornament, holding red-and-gold balloons'],
+  ['national', 'keep her usual navy maid outfit and blue bow; add only a small red ribbon brooch on the apron and a tiny gold star hair clip, both arms folded neatly under her chin, no balloons or large props'],
   ['halloween', 'purple witch hat and small cape, holding a jack-o-lantern pumpkin'],
   ['christmas', 'red Santa hat and blue knit scarf, hugging a green gift box with gold ribbon'],
   ['season-spring', 'cherry blossom hair wreath, pink shawl, falling sakura petals'],
-  ['season-summer', 'straw hat, blue sunglasses, holding a slice of watermelon'],
+  ['season-summer', 'keep her usual navy maid outfit, white headband and blue bow; add a small straw hat tilted on top and a single small slice of watermelon resting beside her folded hands, no sunglasses, no extra props'],
   ['season-autumn', 'maple leaf beret, orange-brown shawl, holding a cup of hot cocoa'],
   ['season-winter', 'white knit hat, blue scarf, holding a cup of hot milk tea'],
 ]
