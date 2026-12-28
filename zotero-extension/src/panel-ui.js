@@ -145,9 +145,28 @@
   var AVATAR_URL = WHALE_URL;
   /** Holiday/season themed portrait for the empty state, header and assistant rows. */
   var HERO_URL = AVATAR_URL;
+  var THEME_ID = 'default';
+  var THEME_DECOR = {
+    default: ['✦', '♪', '✧', '◌', '♪', '✦'],
+    spring: ['🏮', '✨', '🧧', '✦', '🏮', '✨'],
+    valentine: ['💗', '♥', '✧', '💕', '♥', '✨'],
+    newyear: ['🎆', '✨', '🎊', '✦', '🎆', '✨'],
+    labour: ['🌿', '✧', '🌱', '✨', '🌿', '✦'],
+    dragonboat: ['🎋', '✧', '✨', '🌿', '🎋', '✦'],
+    children: ['🎈', '⭐', '✨', '🎈', '⭐', '✦'],
+    midautumn: ['🌕', '✨', '✧', '🌙', '✨', '✦'],
+    national: ['✨', '⭐', '✦', '🎊', '⭐', '✨'],
+    halloween: ['🎃', '✨', '🦇', '✦', '🎃', '✨'],
+    christmas: ['❄️', '✨', '❄', '⛄', '✨', '❄️'],
+    'season-spring': ['🌸', '✿', '✨', '🌸', '✧', '🌸'],
+    'season-summer': ['☀️', '✧', '✨', '🌊', '☀️', '✦'],
+    'season-autumn': ['🍂', '✨', '🍁', '✧', '🍂', '✦'],
+    'season-winter': ['❄️', '✧', '✨', '❄', '❄️', '✦'],
+  };
   if (typeof ns !== 'undefined' && ns.whaleGirlHero && ns.holidayDecor) {
     var todayDecor = ns.holidayDecor.decorationForDate(new Date());
     var todayId = todayDecor ? todayDecor.id : 'default';
+    THEME_ID = todayId;
     HERO_URL = String(ns.whaleGirlHero[todayId] || ns.whaleGirlHero.default || AVATAR_URL);
     AVATAR_URL = HERO_URL;
   }
@@ -1538,6 +1557,7 @@
     '}',
     // -- empty state (whale) -------------------------------------------------
     '.dsh-ui-empty {',
+    '  position: relative;',
     '  align-self: stretch; align-items: center;',
     '  padding: 56px 12px 40px 12px;',
     '}',
@@ -1550,9 +1570,26 @@
     '}',
     '.dsh-ui-empty-title {',
     '  color: var(--ink-strong); font-size: 14px; font-weight: 600;',
-    '  margin-bottom: 5px;',
+    '  margin-bottom: 5px; text-align: center;',
     '}',
-    '.dsh-ui-empty-desc { color: var(--muted); font-size: 12px; }',
+    '.dsh-ui-empty-decor {',
+    '  position: absolute; inset: 0; pointer-events: none; overflow: hidden;',
+    '}',
+    '.dsh-ui-decor {',
+    '  position: absolute; font-size: 15px; opacity: .62;',
+    '  animation: dsh-decor-float 4.8s ease-in-out infinite;',
+    '}',
+    '.dsh-ui-decor-0 { left: 12%; top: 22%; animation-delay: 0s; font-size: 18px; }',
+    '.dsh-ui-decor-1 { right: 14%; top: 18%; animation-delay: .9s; font-size: 14px; }',
+    '.dsh-ui-decor-2 { left: 19%; top: 56%; animation-delay: 1.8s; font-size: 13px; }',
+    '.dsh-ui-decor-3 { right: 18%; top: 52%; animation-delay: 2.6s; font-size: 16px; }',
+    '.dsh-ui-decor-4 { left: 28%; top: 76%; animation-delay: 3.3s; font-size: 12px; }',
+    '.dsh-ui-decor-5 { right: 28%; top: 74%; animation-delay: 4.1s; font-size: 13px; }',
+    '@keyframes dsh-decor-float {',
+    '  0%, 100% { transform: translateY(0) rotate(-6deg); opacity: .45; }',
+    '  50% { transform: translateY(-7px) rotate(6deg); opacity: .82; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) { .dsh-ui-decor { animation: none; } }',
     // -- bubbles -------------------------------------------------------------
     '.dsh-ui-bubble {',
     '  max-width: 92%; padding: 8px 11px; margin-bottom: 10px;',
@@ -7031,10 +7068,17 @@
         ? themeGreeting
         : stringFrom('emptyChat', 'Start a new conversation');
       emptyEl.appendChild(emptyTitle);
-      var emptyDesc = xulNode('description', 'dsh-ui-empty-desc');
-      emptyDesc.textContent = stringFrom('emptyDescription',
-        'Select text in the reader to attach a quote.');
-      emptyEl.appendChild(emptyDesc);
+
+      // Subtle themed accents floating around the hero (reader-quote hint removed).
+      var decorSymbols = THEME_DECOR[THEME_ID] || THEME_DECOR.default;
+      var decorLayer = htmlNode('div', 'dsh-ui-empty-decor');
+      decorLayer.setAttribute('aria-hidden', 'true');
+      for (var di = 0; di < decorSymbols.length; di++) {
+        var dot = htmlNode('span', 'dsh-ui-decor dsh-ui-decor-' + di);
+        dot.textContent = decorSymbols[di];
+        decorLayer.appendChild(dot);
+      }
+      emptyEl.appendChild(decorLayer);
 
       // 3. Status line.
       statusEl = xulNode('description', 'dsh-ui-status');

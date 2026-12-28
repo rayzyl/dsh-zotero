@@ -3135,7 +3135,7 @@ test('injected stylesheet caps intrinsic widths so long content cannot widen the
     'messages must be allowed to shrink instead of forcing the panel wider');
 });
 
-test('the empty state leads with the dsh whale, a greeting and a hint', async () => {
+test('the empty state shows the whale-girl hero, greeting and themed accents, no quote hint', async () => {
   const f = setup();
   await f.ui.render();
   const els = f.ui.getElements();
@@ -3150,8 +3150,10 @@ test('the empty state leads with the dsh whale, a greeting and a hint', async ()
   assert.ok(logoSrc.length > 10000, 'the full PNG must be inlined');
 
   assert.equal(els.empty.children[1].textContent, '开始新对话吧');
-  assert.equal(els.empty.children[2].textContent,
-    '在阅读器中选中文字即可自动附带引用。');
+  const decor = els.empty.children[2];
+  assert.ok(String(decor.className).includes('dsh-ui-empty-decor'), 'themed accents follow the greeting');
+  assert.equal(decor.children.length, 6);
+  assert.equal(els.empty.children.length, 3, 'no reader-quote hint line');
   // The empty node is not collapsed while the transcript is empty.
   assert.notEqual(els.empty.getAttribute('collapsed'), 'true');
 });
