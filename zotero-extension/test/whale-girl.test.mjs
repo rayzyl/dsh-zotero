@@ -71,7 +71,11 @@ test('embedded image library covers every holiday, season and activity pose', ()
     assert.ok(perch[item.id].startsWith('data:image/webp;base64,'))
     assert.ok(hero[item.id], `missing hero portrait ${item.heroImage}`)
     assert.ok(hero[item.id].startsWith('data:image/webp;base64,'))
+    assert.ok(item.greeting && item.greeting.zh && item.greeting.en,
+      `${item.id} must have a localized welcome greeting`)
   }
+  assert.match(readFileSync(join(here, '..', 'src', 'panel-ui.js'), 'utf8'), /themeGreeting/,
+    'empty state must render the themed greeting')
   assert.ok(images.avatar, 'avatar image')
 })
 

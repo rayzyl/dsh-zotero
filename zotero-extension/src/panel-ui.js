@@ -2432,6 +2432,7 @@
     // Locale table first, then caller overrides (bootstrap may pass the menu
     // strings table, which lacks the chat-specific keys).
     var strings = {};
+    var locale = opts.locale || 'zh';
     var base = stringsForLocale(opts.locale);
     var key;
     for (key in base) {
@@ -2442,6 +2443,21 @@
         if (Object.prototype.hasOwnProperty.call(opts.strings, key)
           && typeof opts.strings[key] === 'string') {
           strings[key] = opts.strings[key];
+        }
+      }
+    }
+
+    /** Holiday/season welcome line for the empty state. */
+    var themeGreeting = '';
+    if (typeof ns !== 'undefined' && ns.holidayDecor && Array.isArray(ns.whaleGirlCatalog)) {
+      var todayDecor = ns.holidayDecor.decorationForDate(new Date());
+      var todayId = todayDecor ? todayDecor.id : 'default';
+      for (var ci = 0; ci < ns.whaleGirlCatalog.length; ci++) {
+        var entry = ns.whaleGirlCatalog[ci];
+        if (entry.id === todayId && entry.greeting) {
+          themeGreeting = entry.greeting[locale === 'zh' ? 'zh' : 'en']
+            || entry.greeting.zh || '';
+          break;
         }
       }
     }
@@ -7011,7 +7027,9 @@
       emptyLogo.setAttribute('src', HERO_URL);
       emptyEl.appendChild(emptyLogo);
       var emptyTitle = xulNode('description', 'dsh-ui-empty-title');
-      emptyTitle.textContent = stringFrom('emptyChat', 'Start a new conversation');
+      emptyTitle.textContent = themeGreeting !== ''
+        ? themeGreeting
+        : stringFrom('emptyChat', 'Start a new conversation');
       emptyEl.appendChild(emptyTitle);
       var emptyDesc = xulNode('description', 'dsh-ui-empty-desc');
       emptyDesc.textContent = stringFrom('emptyDescription',

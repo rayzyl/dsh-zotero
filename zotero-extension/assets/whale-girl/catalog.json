@@ -9,7 +9,11 @@
     "outfit": "水手领",
     "motion": "\n  #wlgSparkles { animation-duration: 4s; }\n  ",
     "perchImage": "images/perch-default.webp",
-    "heroImage": "images/hero-default.webp"
+    "heroImage": "images/hero-default.webp",
+    "greeting": {
+      "zh": "你好呀，今天想一起读点什么？",
+      "en": "Hi there! What shall we explore today?"
+    }
   },
   {
     "id": "spring",
@@ -21,7 +25,11 @@
     "outfit": "红唐装 + 金结",
     "motion": "\n  #wlgArms { transform-origin: 104px 128px; animation: wl-bow 2.8s ease-in-out infinite; }\n  #wl-lantern { animation: wl-lantern 3.4s ease-in-out infinite; transform-origin: 160px 96px; }\n  @keyframes wl-bow { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) scale(.98) } }\n  @keyframes wl-lantern { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(6deg) } }\n  ",
     "perchImage": "images/perch-spring.webp",
-    "heroImage": "images/hero-spring.webp"
+    "heroImage": "images/hero-spring.webp",
+    "greeting": {
+      "zh": "新春快乐！愿你新的一年论文顺遂、灵感满满 🏮",
+      "en": "Happy Lunar New Year! Wishing you smooth writing and bright ideas 🏮"
+    }
   },
   {
     "id": "valentine",
@@ -33,7 +41,11 @@
     "outfit": "粉裙 + 爱心发卡",
     "motion": "\n  #wl-heart { animation: wl-heartbeat 1.8s ease-in-out infinite; transform-origin: 162px 116px; }\n  #wlgTail { animation-duration: 1.8s; }\n  @keyframes wl-heartbeat { 0%,100% { transform: scale(1) } 30% { transform: scale(1.14) } 60% { transform: scale(.96) } }\n  ",
     "perchImage": "images/perch-valentine.webp",
-    "heroImage": "images/hero-valentine.webp"
+    "heroImage": "images/hero-valentine.webp",
+    "greeting": {
+      "zh": "情人节快乐，鲸鱼娘陪你一起心动～ 💗",
+      "en": "Happy Valentine's Day — I'll keep you company 💗"
+    }
   },
   {
     "id": "newyear",
@@ -45,7 +57,11 @@
     "outfit": "派对帽 + 彩带",
     "motion": "\n  #wlgHead { animation: wl-cheer 1.6s ease-in-out infinite; }\n  @keyframes wl-cheer { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-4px) rotate(2deg) } }\n  ",
     "perchImage": "images/perch-newyear.webp",
-    "heroImage": "images/hero-newyear.webp"
+    "heroImage": "images/hero-newyear.webp",
+    "greeting": {
+      "zh": "元旦快乐！新的一年，从这一句开始 🎆",
+      "en": "Happy New Year! Let's start with one message 🎆"
+    }
   },
   {
     "id": "labour",
@@ -57,7 +73,11 @@
     "outfit": "园艺帽 + 围裙",
     "motion": "\n  #wlgArms { transform-origin: 104px 128px; animation: wl-work 2.2s ease-in-out infinite; }\n  @keyframes wl-work { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(3deg) translateY(2px) } }\n  ",
     "perchImage": "images/perch-labour.webp",
-    "heroImage": "images/hero-labour.webp"
+    "heroImage": "images/hero-labour.webp",
+    "greeting": {
+      "zh": "劳动节快乐，辛苦啦，先歇一会儿吧 🌿",
+      "en": "Happy Labour Day — take a breather 🌿"
+    }
   },
   {
     "id": "dragonboat",
@@ -69,7 +89,11 @@
     "outfit": "青绿汉服 + 香包",
     "motion": "\n  #wl-paddle { animation: wl-paddle 2.4s ease-in-out infinite; transform-origin: 160px 102px; }\n  @keyframes wl-paddle { 0%,100% { transform: rotate(-10deg) } 50% { transform: rotate(12deg) } }\n  ",
     "perchImage": "images/perch-dragonboat.webp",
-    "heroImage": "images/hero-dragonboat.webp"
+    "heroImage": "images/hero-dragonboat.webp",
+    "greeting": {
+      "zh": "端午安康，记得吃粽子哦 🎋",
+      "en": "Happy Dragon Boat Festival — enjoy a zongzi 🎋"
+    }
   },
   {
     "id": "children",
@@ -81,7 +105,11 @@
     "outfit": "背带裤 + 气球",
     "motion": "\n  #wlgHead { animation: wl-hop 1.8s ease-in-out infinite; }\n  #wl-balloon { animation: wl-balloon 3.2s ease-in-out infinite; transform-origin: 268px 138px; }\n  @keyframes wl-hop { 0%,100% { transform: translateY(0) } 45% { transform: translateY(-5px) } }\n  @keyframes wl-balloon { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(6deg) } }\n  ",
     "perchImage": "images/perch-children.webp",
-    "heroImage": "images/hero-children.webp"
+    "heroImage": "images/hero-children.webp",
+    "greeting": {
+      "zh": "儿童节快乐，今天也做个快乐的小孩吧 🎈",
+      "en": "Happy Children's Day — stay curious 🎈"
+    }
   },
   {
     "id": "midautumn",
@@ -93,7 +121,11 @@
     "outfit": "汉服 + 兔耳",
     "motion": "\n  #wlgHead { animation: wl-moon 5s ease-in-out infinite; }\n  @keyframes wl-moon { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(3deg) } }\n  ",
     "perchImage": "images/perch-midautumn.webp",
-    "heroImage": "images/hero-midautumn.webp"
+    "heroImage": "images/hero-midautumn.webp",
+    "greeting": {
+      "zh": "中秋月圆，愿所念皆如愿 🌕",
+      "en": "Happy Mid-Autumn Festival — may all wishes come true 🌕"
+    }
   },
   {
     "id": "national",
@@ -105,7 +137,11 @@
     "outfit": "红领巾 + 小国旗",
     "motion": "\n  #wl-flag { animation: wl-flag 3s ease-in-out infinite; transform-origin: 268px 102px; }\n  @keyframes wl-flag { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(6deg) } }\n  ",
     "perchImage": "images/perch-national.webp",
-    "heroImage": "images/hero-national.webp"
+    "heroImage": "images/hero-national.webp",
+    "greeting": {
+      "zh": "佳节安康，愿每一天都顺顺利利 ✨",
+      "en": "Wishing you a wonderful holiday ✨"
+    }
   },
   {
     "id": "halloween",
@@ -117,7 +153,11 @@
     "outfit": "女巫帽 + 披风",
     "motion": "\n  #wlgHead { animation: wl-float 3.2s ease-in-out infinite; }\n  @keyframes wl-float { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-4px) rotate(2deg) } }\n  ",
     "perchImage": "images/perch-halloween.webp",
-    "heroImage": "images/hero-halloween.webp"
+    "heroImage": "images/hero-halloween.webp",
+    "greeting": {
+      "zh": "万圣夜快乐，别被捣蛋鬼吓到哦 🎃",
+      "en": "Happy Halloween — no tricks, just treats 🎃"
+    }
   },
   {
     "id": "christmas",
@@ -129,7 +169,11 @@
     "outfit": "圣诞帽 + 围巾",
     "motion": "\n  #wl-gift { animation: wl-gift 3s ease-in-out infinite; transform-origin: 164px 120px; }\n  #wlgSparkles { animation-duration: 2.2s; }\n  @keyframes wl-gift { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(5deg) translateY(-2px) } }\n  ",
     "perchImage": "images/perch-christmas.webp",
-    "heroImage": "images/hero-christmas.webp"
+    "heroImage": "images/hero-christmas.webp",
+    "greeting": {
+      "zh": "圣诞快乐！鲸鱼娘带着礼物来陪你啦 🎄",
+      "en": "Merry Christmas! I brought you a gift 🎄"
+    }
   },
   {
     "id": "season-spring",
@@ -141,7 +185,11 @@
     "outfit": "樱花发环 + 纱披",
     "motion": "\n  #wlgHead { animation-duration: 4.6s; }\n  #wl-flower { animation: wl-sway 4s ease-in-out infinite; transform-origin: 164px 112px; }\n  @keyframes wl-sway { 0%,100% { transform: rotate(-8deg) } 50% { transform: rotate(8deg) } }\n  ",
     "perchImage": "images/perch-season-spring.webp",
-    "heroImage": "images/hero-season-spring.webp"
+    "heroImage": "images/hero-season-spring.webp",
+    "greeting": {
+      "zh": "春日正好，和鲸鱼娘一起慢慢读吧 🌸",
+      "en": "Spring is here — let's read at an easy pace 🌸"
+    }
   },
   {
     "id": "season-summer",
@@ -153,7 +201,11 @@
     "outfit": "草帽 + 墨镜",
     "motion": "\n  #wl-watermelon { animation: wl-relax 3.6s ease-in-out infinite; transform-origin: 166px 112px; }\n  @keyframes wl-relax { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(4deg) } }\n  ",
     "perchImage": "images/perch-season-summer.webp",
-    "heroImage": "images/hero-season-summer.webp"
+    "heroImage": "images/hero-season-summer.webp",
+    "greeting": {
+      "zh": "夏日悠长，来一片西瓜配好心情 ☀️",
+      "en": "Summer days — watermelon and good vibes ☀️"
+    }
   },
   {
     "id": "season-autumn",
@@ -165,7 +217,11 @@
     "outfit": "枫叶披肩 + 贝雷帽",
     "motion": "\n  #wl-cocoa { animation: wl-sip 4s ease-in-out infinite; transform-origin: 164px 126px; }\n  @keyframes wl-sip { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }\n  ",
     "perchImage": "images/perch-season-autumn.webp",
-    "heroImage": "images/hero-season-autumn.webp"
+    "heroImage": "images/hero-season-autumn.webp",
+    "greeting": {
+      "zh": "秋意渐浓，热可可和灵感都备好了 🍂",
+      "en": "Autumn calls for cocoa and fresh ideas 🍂"
+    }
   },
   {
     "id": "season-winter",
@@ -177,6 +233,10 @@
     "outfit": "毛线帽 + 围巾",
     "motion": "\n  #wlgHead { animation-duration: 4.2s; }\n  #wl-tea { animation: wl-sip 4.5s ease-in-out infinite; transform-origin: 164px 126px; }\n  @keyframes wl-sip { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }\n  ",
     "perchImage": "images/perch-season-winter.webp",
-    "heroImage": "images/hero-season-winter.webp"
+    "heroImage": "images/hero-season-winter.webp",
+    "greeting": {
+      "zh": "冬日暖暖，鲸鱼娘陪你窝在文献里 ❄️",
+      "en": "Stay warm — I'll keep you company ❄️"
+    }
   }
 ]
