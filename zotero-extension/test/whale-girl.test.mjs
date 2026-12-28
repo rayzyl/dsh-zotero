@@ -20,6 +20,11 @@ for (const item of catalog) {
   perch[item.id] = 'data:image/webp;base64,'
     + readFileSync(join(assetDir, item.perchImage)).toString('base64')
 }
+const hero = {}
+for (const item of catalog) {
+  hero[item.id] = 'data:image/webp;base64,'
+    + readFileSync(join(assetDir, item.heroImage)).toString('base64')
+}
 
 function fakeNode(tag) {
   const node = {
@@ -64,6 +69,8 @@ test('embedded image library covers every holiday, season and activity pose', ()
     assert.equal(item.image, `images/${item.id}.webp`, `${item.id} image path`)
     assert.ok(perch[item.id], `missing lying pose ${item.perchImage}`)
     assert.ok(perch[item.id].startsWith('data:image/webp;base64,'))
+    assert.ok(hero[item.id], `missing hero portrait ${item.heroImage}`)
+    assert.ok(hero[item.id].startsWith('data:image/webp;base64,'))
   }
   assert.ok(images.avatar, 'avatar image')
 })

@@ -283,6 +283,7 @@ function loadNs() {
   // verified once in whale-girl.test.mjs; re-parsing 4.5 MB per mount test
   // wastes memory and makes the parallel test runner flaky.
   ns.whaleGirlAvatar = 'data:image/webp;base64,' + Buffer.from('stub').toString('base64');
+  ns.whaleGirlHero = { default: ns.whaleGirlAvatar };
   runScriptInContext(ctx, 'panel-shell.js');
   return ns;
 }

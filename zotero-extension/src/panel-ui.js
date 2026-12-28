@@ -143,8 +143,13 @@
   var WHALE_URL = 'data:image/png;base64,' + WHALE_BASE64;
   /** Q-version whale-girl avatar as a WebP data URI (falls back to the PNG). */
   var AVATAR_URL = WHALE_URL;
-  if (typeof ns !== 'undefined' && ns.whaleGirlAvatar) {
-    AVATAR_URL = String(ns.whaleGirlAvatar);
+  /** Holiday/season themed portrait for the empty state, header and assistant rows. */
+  var HERO_URL = AVATAR_URL;
+  if (typeof ns !== 'undefined' && ns.whaleGirlHero && ns.holidayDecor) {
+    var todayDecor = ns.holidayDecor.decorationForDate(new Date());
+    var todayId = todayDecor ? todayDecor.id : 'default';
+    HERO_URL = String(ns.whaleGirlHero[todayId] || ns.whaleGirlHero.default || AVATAR_URL);
+    AVATAR_URL = HERO_URL;
   }
   /**
    * Send / stop glyphs as SVG data-URI `background-image` values.
@@ -1537,9 +1542,9 @@
     '  padding: 56px 12px 40px 12px;',
     '}',
     '.dsh-ui-empty-logo {',
-    '  width: 58px; height: 58px;',
-    '  margin-bottom: 12px;',
-    '  border: 1px solid var(--blue-line); border-radius: 19px;',
+    '  width: 86px; height: 86px;',
+    '  margin-bottom: 10px;',
+    '  border-radius: 20px;',
     '  background-color: var(--blue-soft);',
     '  box-shadow: 0 10px 26px rgba(77, 107, 254, 0.13);',
     '}',
@@ -7003,7 +7008,7 @@
       emptyEl = xulNode('vbox', 'dsh-ui-empty');
       emptyEl.setAttribute('align', 'center');
       var emptyLogo = xulNode('image', 'dsh-ui-empty-logo');
-      emptyLogo.setAttribute('src', AVATAR_URL);
+      emptyLogo.setAttribute('src', HERO_URL);
       emptyEl.appendChild(emptyLogo);
       var emptyTitle = xulNode('description', 'dsh-ui-empty-title');
       emptyTitle.textContent = stringFrom('emptyChat', 'Start a new conversation');

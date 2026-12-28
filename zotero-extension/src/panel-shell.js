@@ -596,7 +596,12 @@
       var whale = makeElement(document, 'div');
       setAttributeSafe(whale, 'class', 'dsh-zotero-panel-whale');
       setAttributeSafe(whale, 'aria-hidden', 'true');
-      var avatar = ns.whaleGirlAvatar || (ns.whaleGirlAssets && ns.whaleGirlAssets.avatar);
+      // Holiday/season themed whale-girl portrait for the header.
+      var decor = ns.holidayDecor && typeof ns.holidayDecor.decorationForDate === 'function'
+        ? ns.holidayDecor.decorationForDate(new Date())
+        : null;
+      var hero = ns.whaleGirlHero && ns.whaleGirlHero[decor ? decor.id : 'default'];
+      var avatar = hero || ns.whaleGirlAvatar || (ns.whaleGirlAssets && ns.whaleGirlAssets.avatar);
       if (avatar) {
         var img = makeElement(document, 'image');
         setAttributeSafe(img, 'class', 'dsh-zotero-panel-whale-img');
