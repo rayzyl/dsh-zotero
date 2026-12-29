@@ -600,8 +600,9 @@
       var decor = ns.holidayDecor && typeof ns.holidayDecor.decorationForDate === 'function'
         ? ns.holidayDecor.decorationForDate(new Date())
         : null;
-      var hero = ns.whaleGirlHero && ns.whaleGirlHero[decor ? decor.id : 'default'];
-      var avatar = hero || ns.whaleGirlAvatar || (ns.whaleGirlAssets && ns.whaleGirlAssets.avatar);
+      var hero = ns.whaleGirlAvatarThemes && ns.whaleGirlAvatarThemes[decor ? decor.id : 'default'];
+      var avatar = hero || ns.whaleGirlHero && ns.whaleGirlHero[decor ? decor.id : 'default']
+        || ns.whaleGirlAvatar || (ns.whaleGirlAssets && ns.whaleGirlAssets.avatar);
       if (avatar) {
         var img = makeElement(document, 'image');
         setAttributeSafe(img, 'class', 'dsh-zotero-panel-whale-img');

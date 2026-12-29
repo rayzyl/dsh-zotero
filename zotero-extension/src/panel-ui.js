@@ -168,7 +168,12 @@
     var todayId = todayDecor ? todayDecor.id : 'default';
     THEME_ID = todayId;
     HERO_URL = String(ns.whaleGirlHero[todayId] || ns.whaleGirlHero.default || AVATAR_URL);
-    AVATAR_URL = HERO_URL;
+    if (ns.whaleGirlAvatarThemes) {
+      AVATAR_URL = String(ns.whaleGirlAvatarThemes[todayId]
+        || ns.whaleGirlAvatarThemes.default || AVATAR_URL);
+    } else {
+      AVATAR_URL = HERO_URL;
+    }
   }
   /**
    * Send / stop glyphs as SVG data-URI `background-image` values.
@@ -1592,6 +1597,10 @@
     '  50% { transform: translateY(-7px) rotate(6deg); opacity: .82; }',
     '}',
     '@media (prefers-reduced-motion: reduce) { .dsh-ui-decor { animation: none; } }',
+    // Free main-thread animation work while a reply is streaming.
+    '.dsh-ui-root.dsh-busy .dsh-ui-decor,',
+    '.dsh-ui-root.dsh-busy .dsh-whale-girl-stage,',
+    '.dsh-ui-root.dsh-busy .dsh-holiday-ornament { animation-play-state: paused; }',
     // -- bubbles -------------------------------------------------------------
     '.dsh-ui-bubble {',
     '  max-width: 92%; padding: 8px 11px; margin-bottom: 10px;',
@@ -4006,6 +4015,10 @@
       // composer (a pre-ready rpc would hang until the settlement timeout).
       renderModelChip();
       renderPermissionChip();
+      if (rootEl && rootEl.classList) {
+        if (running) rootEl.classList.add('dsh-busy');
+        else rootEl.classList.remove('dsh-busy');
+      }
       updateWhaleGirl();
     }
 
@@ -4195,7 +4208,7 @@
     }
 
     /** Render one bubble's contents from the model. */
-    function populateBubble(bubble, message) {
+    function populateBubble(bubble, message, streaming) {
       if (message.role === 'user') {
         // A user message may carry a reader quote; show the quote card, not
         // its nonce-fenced storage form (dsh-browser behaviour, and it is
@@ -4231,6 +4244,13 @@
         return;
       }
       try {
+        // While tokens stream in, paint plain text only: a full Markdown /
+        // MathML reparse on every delta saturates Gecko's main thread and
+        // freezes Zotero. The final Markdown render runs on stream end.
+        if (streaming === true) {
+          bubble.appendChild(document.createTextNode(message.text));
+          return;
+        }
         bubble.appendChild(renderMarkdown(message.text, document));
       } catch (error) {
         panelLog('dsh-zotero panel: markdown render failed: ' + messageOf(error));
@@ -4417,12 +4437,12 @@
     }
 
     /** Re-render a single bubble in place (used for streaming deltas). */
-    function rerenderBubble(index) {
+    function rerenderBubble(index, streaming) {
       var node = messageNodes[index];
       var message = messages[index];
       if (!node || !message) return;
       node.replaceChildren();
-      populateBubble(node, message);
+      populateBubble(node, message, streaming);
       scrollToBottom();
     }
 
@@ -5417,7 +5437,40 @@
      * returning the composer here used to flash 「模型未返回任何内容」 while the
      * turn was still going. The run ends on `turn/end` or `state running:false`.
      */
+    /** Coalesce high-frequency stream deltas: at most ~16 DOM paints/sec. */
+    var streamFlushTimer = null;
+    var streamPending = false;
+    var STREAM_PAINT_MS = 60;
+
+    function paintStreamBubble() {
+      streamPending = false;
+      if (streamActive && streamBubbleIndex >= 0
+        && streamBubbleIndex < messages.length) {
+        rerenderBubble(streamBubbleIndex, true);
+      }
+    }
+
+    function onStreamPaintTick() {
+      streamFlushTimer = null;
+      if (!streamPending || !streamActive) return;
+      paintStreamBubble();
+      if (streamActive && typeof setTimeoutImpl === 'function') {
+        streamFlushTimer = setTimeoutImpl(onStreamPaintTick, STREAM_PAINT_MS);
+      }
+    }
+
+    function flushStreamRender() {
+      if (streamFlushTimer !== null && typeof clearTimeoutImpl === 'function') {
+        clearTimeoutImpl(streamFlushTimer);
+      }
+      streamFlushTimer = null;
+      streamPending = false;
+      paintStreamBubble();
+    }
+
     function endStreamBubble() {
+      var endedIndex = streamBubbleIndex;
+      flushStreamRender();
       streamActive = false;
       if (messages.length > 0) {
         var last = messages[messages.length - 1];
@@ -5430,6 +5483,10 @@
         }
       }
       streamBubbleIndex = -1;
+      // Final full Markdown / MathML render for this completed answer.
+      if (endedIndex >= 0 && endedIndex < messages.length) {
+        rerenderBubble(endedIndex);
+      }
     }
 
     /** Start (or restart) the transient assistant bubble for a live attempt. */
@@ -5463,7 +5520,16 @@
         modelFailure = '';
       }
       messages[streamBubbleIndex].text += delta;
-      rerenderBubble(streamBubbleIndex);
+      if (streamFlushTimer === null) {
+        // First delta of a burst paints synchronously; following deltas are
+        // coalesced onto a 60ms timer to keep Zotero responsive while streaming.
+        paintStreamBubble();
+        if (typeof setTimeoutImpl === 'function') {
+          streamFlushTimer = setTimeoutImpl(onStreamPaintTick, STREAM_PAINT_MS);
+        }
+      } else {
+        streamPending = true;
+      }
     }
 
     /** A snapshot rebaselines the attempt: clear our bubble, replay prefix. */
@@ -5616,6 +5682,7 @@
       // assistant text is a model failure and must be reported. Without this
       // the empty bubble was simply dropped and the panel looked dead.
       var failedRun = running && !assistantTextThisRun;
+      flushStreamRender();
       running = false;
       streamActive = false;
       streamBubbleIndex = -1;
@@ -7484,6 +7551,11 @@
         }
       }
       statusTimer = null;
+      if (streamFlushTimer !== null && typeof clearTimeoutImpl === 'function') {
+        clearTimeoutImpl(streamFlushTimer);
+      }
+      streamFlushTimer = null;
+      streamPending = false;
       stopSelectionPoll();
       if (whaleGirl) {
         whaleGirl.destroy();

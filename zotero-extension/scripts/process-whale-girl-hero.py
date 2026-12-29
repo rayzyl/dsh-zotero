@@ -41,6 +41,12 @@ for item in catalog:
     dst = images_dir / f'hero-{ident}.webp'
     canvas.save(dst, 'WEBP', quality=88, method=6)
     item['heroImage'] = f'images/hero-{ident}.webp'
-    print(f'{ident}: {out.size} -> {dst.name} ({dst.stat().st_size} bytes)')
+    # Small 64x64 avatar for assistant rows / header: rebuilding the transcript
+    # during a turn must not re-decode a 512x512 WebP for every message.
+    thumb = canvas.resize((64, 64), Image.LANCZOS)
+    avatar_dst = images_dir / f'avatar-{ident}.webp'
+    thumb.save(avatar_dst, 'WEBP', quality=82, method=6)
+    item['avatarImage'] = f'images/avatar-{ident}.webp'
+    print(f'{ident}: {out.size} -> {dst.name} ({dst.stat().st_size} bytes), avatar {avatar_dst.stat().st_size} bytes')
 
 catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

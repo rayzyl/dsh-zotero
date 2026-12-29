@@ -1616,6 +1616,15 @@ test('streaming: three text deltas accumulate in order and re-render one bubble'
       },
     });
   }
+  // Stream end flushes coalesced deltas and renders final Markdown.
+  f.panelClient.emit({
+    rpcId: 'e-end',
+    method: 'session/assistant-stream',
+    payload: {
+      sessionId: 's1',
+      frame: { type: 'end', revision: 5, attemptId: 'a1', turn: 0, step: 0 },
+    },
+  });
   await flush();
 
   const assistant = findByClass(els.messages, 'dsh-ui-bubble-assistant');

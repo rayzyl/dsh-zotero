@@ -13,7 +13,8 @@
     "greeting": {
       "zh": "你好呀，今天想一起读点什么？",
       "en": "Hi there! What shall we explore today?"
-    }
+    },
+    "avatarImage": "images/avatar-default.webp"
   },
   {
     "id": "spring",
@@ -29,7 +30,8 @@
     "greeting": {
       "zh": "新春快乐！愿你新的一年论文顺遂、灵感满满 🏮",
       "en": "Happy Lunar New Year! Wishing you smooth writing and bright ideas 🏮"
-    }
+    },
+    "avatarImage": "images/avatar-spring.webp"
   },
   {
     "id": "valentine",
@@ -45,7 +47,8 @@
     "greeting": {
       "zh": "情人节快乐，鲸鱼娘陪你一起心动～ 💗",
       "en": "Happy Valentine's Day — I'll keep you company 💗"
-    }
+    },
+    "avatarImage": "images/avatar-valentine.webp"
   },
   {
     "id": "newyear",
@@ -61,7 +64,8 @@
     "greeting": {
       "zh": "元旦快乐！新的一年，从这一句开始 🎆",
       "en": "Happy New Year! Let's start with one message 🎆"
-    }
+    },
+    "avatarImage": "images/avatar-newyear.webp"
   },
   {
     "id": "labour",
@@ -77,7 +81,8 @@
     "greeting": {
       "zh": "劳动节快乐，辛苦啦，先歇一会儿吧 🌿",
       "en": "Happy Labour Day — take a breather 🌿"
-    }
+    },
+    "avatarImage": "images/avatar-labour.webp"
   },
   {
     "id": "dragonboat",
@@ -93,7 +98,8 @@
     "greeting": {
       "zh": "端午安康，记得吃粽子哦 🎋",
       "en": "Happy Dragon Boat Festival — enjoy a zongzi 🎋"
-    }
+    },
+    "avatarImage": "images/avatar-dragonboat.webp"
   },
   {
     "id": "children",
@@ -109,7 +115,8 @@
     "greeting": {
       "zh": "儿童节快乐，今天也做个快乐的小孩吧 🎈",
       "en": "Happy Children's Day — stay curious 🎈"
-    }
+    },
+    "avatarImage": "images/avatar-children.webp"
   },
   {
     "id": "midautumn",
@@ -125,7 +132,8 @@
     "greeting": {
       "zh": "中秋月圆，愿所念皆如愿 🌕",
       "en": "Happy Mid-Autumn Festival — may all wishes come true 🌕"
-    }
+    },
+    "avatarImage": "images/avatar-midautumn.webp"
   },
   {
     "id": "national",
@@ -141,7 +149,8 @@
     "greeting": {
       "zh": "佳节安康，愿每一天都顺顺利利 ✨",
       "en": "Wishing you a wonderful holiday ✨"
-    }
+    },
+    "avatarImage": "images/avatar-national.webp"
   },
   {
     "id": "halloween",
@@ -157,7 +166,8 @@
     "greeting": {
       "zh": "万圣夜快乐，别被捣蛋鬼吓到哦 🎃",
       "en": "Happy Halloween — no tricks, just treats 🎃"
-    }
+    },
+    "avatarImage": "images/avatar-halloween.webp"
   },
   {
     "id": "christmas",
@@ -173,7 +183,8 @@
     "greeting": {
       "zh": "圣诞快乐！鲸鱼娘来陪你啦～",
       "en": "Merry Christmas! I'm here to keep you company ~"
-    }
+    },
+    "avatarImage": "images/avatar-christmas.webp"
   },
   {
     "id": "season-spring",
@@ -189,7 +200,8 @@
     "greeting": {
       "zh": "春日正好，和鲸鱼娘一起慢慢读吧 🌸",
       "en": "Spring is here — let's read at an easy pace 🌸"
-    }
+    },
+    "avatarImage": "images/avatar-season-spring.webp"
   },
   {
     "id": "season-summer",
@@ -205,7 +217,8 @@
     "greeting": {
       "zh": "夏日悠长，来一片西瓜配好心情 ☀️",
       "en": "Summer days — watermelon and good vibes ☀️"
-    }
+    },
+    "avatarImage": "images/avatar-season-summer.webp"
   },
   {
     "id": "season-autumn",
@@ -221,7 +234,8 @@
     "greeting": {
       "zh": "秋意渐浓，热可可和灵感都备好了 🍂",
       "en": "Autumn calls for cocoa and fresh ideas 🍂"
-    }
+    },
+    "avatarImage": "images/avatar-season-autumn.webp"
   },
   {
     "id": "season-winter",
@@ -237,6 +251,7 @@
     "greeting": {
       "zh": "冬日暖暖，鲸鱼娘陪你窝在文献里 ❄️",
       "en": "Stay warm — I'll keep you company ❄️"
-    }
+    },
+    "avatarImage": "images/avatar-season-winter.webp"
   }
 ]
